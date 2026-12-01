@@ -67,8 +67,8 @@ function voiceRender(state) {
     for (const channel of ['task', 'reminder', 'note', 'lookup', 'edit', 'delete']) actions.append(voiceButton(channel === 'lookup' ? 'Find existing records' : channel, () => voiceCall(() => voiceClient.reply(channel))));
   }
   if (state.state === 'awaiting_workflow_start') actions.append(voiceButton('Start first step', () => voiceCall(() => voiceClient.reply('start'))));
-  if (state.workflow && ['answered', 'saved'].includes(state.state) && state.workflow.index + 1 < state.workflow.steps.length) {
-    actions.append(voiceButton('Continue to next step', () => voiceCall(() => voiceClient.reply('continue'))));
+  if (state.workflow && ['answered', 'saved'].includes(state.state) && (state.workflow.index + 1 < state.workflow.steps.length || state.workflow.mode === 'jev_loop')) {
+    actions.append(voiceButton(state.workflow.index + 1 < state.workflow.steps.length ? 'Continue to next step' : 'Check completion with Jev', () => voiceCall(() => voiceClient.reply('continue'))));
   }
   if (state.workflow && state.state === 'unsupported') actions.append(voiceButton('Skip unsupported step', () => voiceCall(() => voiceClient.reply('skip'))));
   if (['awaiting_answer', 'awaiting_target', 'awaiting_field'].includes(state.state) && state.question?.choices) {

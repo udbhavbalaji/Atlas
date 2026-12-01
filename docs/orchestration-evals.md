@@ -90,3 +90,19 @@ ordered dependent operations, stale reviews, read-after-write, failure
 injection, context recall, and final-response factuality as the versioned
 operation proposal and retrieval layers land. Preserve the outcome labels and
 adapt the observation code to the new response envelope.
+
+## Jev loop checks
+
+`TestJevLoopReviewsActionsAndEndsAfterVerifiedLedger` runs the durable
+conversation with scripted Jev choices and extractor plans. It checks one
+decision per action, the original request and completed ledger sent on every
+turn, review before each write, exact stored results, final `finish`, and
+replay protection. `TestJevLoopCannotFinishWithPendingAction` checks the
+early-stop guard. These tests make no provider request. The offline corpus
+also now passes its reminder-with-note followed by deletion case because
+those are kept as two reviewed actions; the current local result is 12/12.
+
+These checks prove execution safety for scripted choices. They do not measure
+whether live Jev selects the intended next tool or whether the free extractor
+fills every argument correctly. Use the explicit live probes above for a
+small semantic check, and grow the corpus before treating accuracy as stable.

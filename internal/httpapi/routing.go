@@ -20,6 +20,7 @@ import (
 type routingService struct {
 	jev            routing.Evaluator
 	free           routing.Planner
+	loopFree       routing.Planner
 	responder      routing.Responder
 	groq           routing.Planner
 	configured     bool
@@ -78,7 +79,7 @@ func routingRoutes(mux *http.ServeMux, s *store.Store) {
 	if key != "" {
 		responder = routing.FreeResponder{APIKey: key}
 	}
-	routingRoutesWithService(mux, s, routingService{jev: &routing.Cached{Provider: routing.Jev{APIKey: key}}, free: routing.FallbackPlanner{Planners: planners}, responder: responder, groq: routing.FreePlanner{APIKey: groqKey, Service: "groq"}, configured: key != "", groqConfigured: groqKey != "", secret: rand.Text()})
+	routingRoutesWithService(mux, s, routingService{jev: &routing.Cached{Provider: routing.Jev{APIKey: key}}, free: routing.FallbackPlanner{Planners: planners}, loopFree: routing.FreePlanner{APIKey: key, Model: routing.FreeModel}, responder: responder, groq: routing.FreePlanner{APIKey: groqKey, Service: "groq"}, configured: key != "", groqConfigured: groqKey != "", secret: rand.Text()})
 }
 func routingRoutesWithService(mux *http.ServeMux, s *store.Store, service routingService) {
 	routingConversationRoutes(mux, s, service)
