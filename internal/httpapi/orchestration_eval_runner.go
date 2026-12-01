@@ -40,6 +40,7 @@ type OrchestrationEvalCase struct {
 	Seed      []OrchestrationEvalSeed   `json:"seed,omitempty"`
 	Decisions []string                  `json:"decisions,omitempty"`
 	Plan      routing.ActionPlan        `json:"plan,omitempty"`
+	Plans     []routing.ActionPlan      `json:"plans,omitempty"`
 	PlanError bool                      `json:"plan_error,omitempty"`
 	Intent    []OrchestrationEvalIntent `json:"intent"`
 	Expect    OrchestrationEvalExpect   `json:"expect"`
@@ -57,10 +58,14 @@ type OrchestrationEvalIntent struct {
 }
 
 type OrchestrationEvalReply struct {
-	Text  string `json:"text,omitempty"`
-	Field string `json:"field,omitempty"`
-	Value string `json:"value,omitempty"`
-	State string `json:"state"`
+	Text         string                   `json:"text,omitempty"`
+	Field        string                   `json:"field,omitempty"`
+	Value        string                   `json:"value,omitempty"`
+	State        string                   `json:"state"`
+	Tool         string                   `json:"tool,omitempty"`
+	Counts       *OrchestrationEvalCounts `json:"counts,omitempty"`
+	Completed    *int                     `json:"completed,omitempty"`
+	FinishChoice string                   `json:"finish_choice,omitempty"`
 }
 
 type OrchestrationEvalCounts struct {
@@ -81,6 +86,8 @@ type OrchestrationEvalExpect struct {
 	FinalRecords    []OrchestrationEvalRecord `json:"final_records,omitempty"`
 	ContextContains []string                  `json:"context_contains,omitempty"`
 	PromptContains  []string                  `json:"prompt_contains,omitempty"`
+	DecisionCalls   int                       `json:"decision_calls,omitempty"`
+	PlannerCalls    int                       `json:"planner_calls,omitempty"`
 }
 
 type OrchestrationEvalRecord struct {
@@ -108,6 +115,8 @@ type OrchestrationEvalObservation struct {
 	Records        []OrchestrationEvalRecord `json:"records"`
 	ContextTitles  []string                  `json:"context_titles,omitempty"`
 	Prompt         string                    `json:"prompt,omitempty"`
+	Completed      int                       `json:"completed,omitempty"`
+	FinishChoice   string                    `json:"finish_choice,omitempty"`
 }
 
 type OrchestrationEvalCaseResult struct {
@@ -241,6 +250,7 @@ func (s *evalDecisionScript) Evaluate(ctx context.Context, state routing.State, 
 
 type evalPlannerScript struct {
 	plan  routing.ActionPlan
+	plans []routing.ActionPlan
 	fail  bool
 	calls int
 }
@@ -249,6 +259,12 @@ func (s *evalPlannerScript) Plan(context.Context, routing.State) (routing.PlanRe
 	s.calls++
 	if s.fail {
 		return routing.PlanResult{}, routing.ErrContract
+	}
+	if len(s.plans) > 0 {
+		if s.calls > len(s.plans) {
+			return routing.PlanResult{}, fmt.Errorf("unexpected extractor call %d", s.calls)
+		}
+		return routing.PlanResult{Plan: s.plans[s.calls-1], Model: "scripted-extractor"}, nil
 	}
 	return routing.PlanResult{Plan: s.plan, Model: "scripted-extractor"}, nil
 }
@@ -287,7 +303,7 @@ func runOfflineOrchestrationCase(ctx context.Context, c OrchestrationEvalCase) (
 		}
 	}
 	decisions := &evalDecisionScript{choices: c.Decisions}
-	planner := &evalPlannerScript{plan: c.Plan, fail: c.PlanError}
+	planner := &evalPlannerScript{plan: c.Plan, plans: c.Plans, fail: c.PlanError}
 	mux := http.NewServeMux()
 	routingRoutesWithService(mux, s, routingService{jev: decisions, free: planner, configured: true, secret: "offline-eval"})
 	timezone := c.Timezone
@@ -342,6 +358,18 @@ func runOfflineOrchestrationCase(ctx context.Context, c OrchestrationEvalCase) (
 		}
 		result.Stages = append(result.Stages, observed)
 		result.check(fmt.Sprintf("reply %d state", index+1), reply.State, observed.State)
+		if reply.Tool != "" {
+			result.check(fmt.Sprintf("reply %d tool", index+1), reply.Tool, observed.Tool)
+		}
+		if reply.Counts != nil {
+			result.check(fmt.Sprintf("reply %d counts", index+1), *reply.Counts, observed.Counts)
+		}
+		if reply.Completed != nil {
+			result.check(fmt.Sprintf("reply %d completed", index+1), *reply.Completed, observed.Completed)
+		}
+		if reply.FinishChoice != "" {
+			result.check(fmt.Sprintf("reply %d finish", index+1), reply.FinishChoice, observed.FinishChoice)
+		}
 	}
 	if len(result.Stages) > 0 {
 		last := result.Stages[len(result.Stages)-1]
@@ -352,8 +380,16 @@ func runOfflineOrchestrationCase(ctx context.Context, c OrchestrationEvalCase) (
 	}
 	result.DecisionCalls, result.PlannerCalls = decisions.calls, planner.calls
 	result.DecisionChoices = append([]string(nil), c.Decisions[:decisions.calls]...)
-	result.check("scripted decision budget", true, decisions.calls <= 3)
-	result.check("scripted extraction budget", true, planner.calls <= 1)
+	decisionBudget := max(3, len(c.Intent)+1)
+	extractionBudget := max(1, len(c.Intent))
+	result.check("scripted decision budget", true, decisions.calls <= decisionBudget)
+	result.check("scripted extraction budget", true, planner.calls <= extractionBudget)
+	if c.Expect.DecisionCalls > 0 {
+		result.check("decision calls", c.Expect.DecisionCalls, decisions.calls)
+	}
+	if c.Expect.PlannerCalls > 0 {
+		result.check("planner calls", c.Expect.PlannerCalls, planner.calls)
+	}
 	return
 }
 
@@ -400,11 +436,16 @@ func evalObserve(ctx context.Context, s *store.Store, body map[string]any) (Orch
 	if q, ok := body["question"].(map[string]any); ok {
 		question, _ = q["field"].(string)
 	}
-	operationCount := 0
+	operationCount, completed := 0, 0
+	finishChoice := ""
 	if workflow, ok := body["workflow"].(map[string]any); ok {
 		if steps, ok := workflow["steps"].([]any); ok {
 			operationCount = len(steps)
 		}
+		if outcomes, ok := workflow["completed"].([]any); ok {
+			completed = len(outcomes)
+		}
+		finishChoice, _ = workflow["finish_choice"].(string)
 	} else if tool != "" {
 		operationCount = 1
 	}
@@ -449,7 +490,7 @@ func evalObserve(ctx context.Context, s *store.Store, body map[string]any) (Orch
 		return records[i].Body < records[j].Body
 	})
 	prompt, _ := body["prompt"].(string)
-	return OrchestrationEvalObservation{State: state, Tool: tool, Question: question, OperationCount: operationCount, Counts: counts, Records: records, ContextTitles: contextTitles, Prompt: prompt}, nil
+	return OrchestrationEvalObservation{State: state, Tool: tool, Question: question, OperationCount: operationCount, Counts: counts, Records: records, ContextTitles: contextTitles, Prompt: prompt, Completed: completed, FinishChoice: finishChoice}, nil
 }
 
 func evalNormalizeTime(value string) string {

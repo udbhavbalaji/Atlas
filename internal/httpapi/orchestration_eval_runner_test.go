@@ -12,7 +12,7 @@ import (
 
 func TestOfflineOrchestrationEvalReport(t *testing.T) {
 	suite, err := LoadOrchestrationEvalSuite()
-	if err != nil || len(suite.Cases) < 12 {
+	if err != nil || len(suite.Cases) < 13 {
 		t.Fatal(err, len(suite.Cases))
 	}
 	report, err := RunOfflineOrchestrationEval(t.Context())
@@ -20,6 +20,9 @@ func TestOfflineOrchestrationEvalReport(t *testing.T) {
 		t.Fatal(err, report)
 	}
 	for _, c := range report.Cases {
+		if (c.ID == "separate_create_actions" || c.ID == "five_action_capture_and_read_chain") && !c.Passed {
+			t.Errorf("multi-step case %s failed: %+v", c.ID, c.Checks)
+		}
 		if c.Error != "" {
 			t.Errorf("case %s: %s", c.ID, c.Error)
 		}

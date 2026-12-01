@@ -247,7 +247,8 @@ func TestLiveJevActionLoopConversation(t *testing.T) {
 	} {
 		code, c = send(path, map[string]any{"version": c["version"], "text": step.reply})
 		if code != 200 || c["state"] != step.state {
-			t.Fatalf("%s: %d %v", step.reply, code, c)
+			workflow, _ := c["workflow"].(map[string]any)
+			t.Fatalf("%s: HTTP %d state=%v want=%s finish_choice=%v", step.reply, code, c["state"], step.state, workflow["finish_choice"])
 		}
 		if step.tool != "" && c["route"].(map[string]any)["selected_tool"] != step.tool {
 			t.Fatalf("%s: selected %v, want %s", step.reply, c["route"].(map[string]any)["selected_tool"], step.tool)
@@ -260,6 +261,71 @@ func TestLiveJevActionLoopConversation(t *testing.T) {
 	tasks, _ := s.Tasks(t.Context())
 	notes, _ := s.Notes(t.Context())
 	if len(tasks) != 1 || len(notes) != 1 || tasks[0].Title != "Buy milk" || notes[0].Body != "Use the family recipe" {
+		t.Fatal(tasks, notes)
+	}
+}
+
+// Five actions make six bounded Jev requests: one choice per action and a
+// final finish choice. The extractor remains scripted so this isolates Jev's
+// long-chain behavior and the conversation's reviewed state transitions.
+func TestLiveJevLongActionChainConversation(t *testing.T) {
+	if os.Getenv("ATLAS_LIVE_ORCHESTRATION") != "1" {
+		t.Skip("set ATLAS_LIVE_ORCHESTRATION=1 for six live Jev decisions")
+	}
+	key := os.Getenv("OPENROUTER_API_KEY")
+	if key == "" {
+		t.Fatal("OPENROUTER_API_KEY is required")
+	}
+	s, err := store.Open(filepath.Join(t.TempDir(), "db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	planner := &evalPlannerScript{plans: []routing.ActionPlan{
+		{Action: "task", Kind: "task", Title: "Buy milk"},
+		{Action: "note", Kind: "note", NoteBody: "Use the family recipe"},
+		{Action: "task", Kind: "task", Title: "Bake bread"},
+		{Action: "note", Kind: "note", NoteBody: "Bake at 220C"},
+		{},
+	}}
+	mux := http.NewServeMux()
+	routingRoutesWithService(mux, s, routingService{jev: routing.Jev{APIKey: key}, free: planner, configured: true, secret: "live-long-loop"})
+	send := batchTestSend(t, mux)
+	request := "Create a task to buy milk; create a note about the recipe; create a task to bake bread; create a note about oven temperature; find my buy milk task"
+	code, c := send("/api/v1/conversations/routing", map[string]any{"provider": "jev", "version": "1", "request_id": "live-long-loop", "text": request, "timezone": "UTC"})
+	if code != 201 || c["state"] != "awaiting_workflow_start" {
+		t.Fatal(code, c)
+	}
+	path := "/api/v1/conversations/routing/" + c["id"].(string) + "/reply"
+	for _, step := range []struct{ reply, state, tool string }{
+		{"start", "awaiting_confirmation", "task"},
+		{"yes", "saved", "task"},
+		{"continue", "awaiting_confirmation", "note"},
+		{"yes", "saved", "note"},
+		{"continue", "awaiting_confirmation", "task"},
+		{"yes", "saved", "task"},
+		{"continue", "awaiting_confirmation", "note"},
+		{"yes", "saved", "note"},
+		{"continue", "answered", "lookup_task"},
+		{"continue", "loop_complete", ""},
+	} {
+		code, c = send(path, map[string]any{"version": c["version"], "text": step.reply})
+		if code != 200 || c["state"] != step.state {
+			workflow, _ := c["workflow"].(map[string]any)
+			t.Fatalf("%s: HTTP %d state=%v want=%s finish_choice=%v", step.reply, code, c["state"], step.state, workflow["finish_choice"])
+		}
+		if step.tool != "" && c["route"].(map[string]any)["selected_tool"] != step.tool {
+			t.Fatalf("%s: selected %v, want %s", step.reply, c["route"].(map[string]any)["selected_tool"], step.tool)
+		}
+		t.Logf("%s: state=%s tool=%s", step.reply, step.state, step.tool)
+	}
+	workflow := c["workflow"].(map[string]any)
+	if workflow["finish_choice"] != "finish" || len(workflow["completed"].([]any)) != 5 || planner.calls != 5 {
+		t.Fatal(workflow, planner.calls)
+	}
+	tasks, _ := s.Tasks(t.Context())
+	notes, _ := s.Notes(t.Context())
+	if len(tasks) != 2 || len(notes) != 2 {
 		t.Fatal(tasks, notes)
 	}
 }

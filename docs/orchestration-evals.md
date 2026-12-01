@@ -86,7 +86,7 @@ does not by itself mean the final operation was correct, so linked writes and
 review transitions are checked separately.
 
 Next corpus expansions should cover additional phrasing, exact target IDs,
-ordered dependent operations, stale reviews, read-after-write, failure
+ordered dependent operations, stale reviews, failure
 injection, context recall, and final-response factuality as the versioned
 operation proposal and retrieval layers land. Preserve the outcome labels and
 adapt the observation code to the new response envelope.
@@ -100,9 +100,15 @@ turn, review before each write, exact stored results, final `finish`, and
 replay protection. `TestJevLoopCannotFinishWithPendingAction` checks the
 early-stop guard. These tests make no provider request. The offline corpus
 also now passes its reminder-with-note followed by deletion case because
-those are kept as two reviewed actions; the current local result is 12/12.
+those are kept as two reviewed actions. The corpus now executes a two-action
+capture and a five-action capture/read chain, checking selected tools, record
+counts, completed ledger entries, final records, call budgets, and `finish`.
+The current local offline result is 13/13.
 
-These checks prove execution safety for scripted choices. They do not measure
-whether live Jev selects the intended next tool or whether the free extractor
-fills every argument correctly. Use the explicit live probes above for a
-small semantic check, and grow the corpus before treating accuracy as stable.
+`TestLiveJevActionLoopChoices`, `TestLiveJevActionLoopConversation`, and
+`TestLiveJevLongActionChainConversation` are opt-in. The last test makes six
+real Jev Decisions API calls for five actions plus `finish`, while argument
+extraction is scripted. A live five-action check first repeated the final
+lookup instead of finishing; loop-specific Jev instructions corrected that
+case, and the bounded rerun passed. These small live samples do not establish
+stable accuracy for all phrasing or verify the free extractor.
