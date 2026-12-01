@@ -5,9 +5,11 @@ import (
 	"atlas/internal/store"
 	"context"
 	"net/http"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 type scriptedLoopJev struct {
@@ -172,5 +174,92 @@ func TestWorkflowKeepsTaskAttachmentBeforeSeparateDeletion(t *testing.T) {
 	parts := workflowClauses("Create a task to buy milk and remind me tomorrow; delete the old reminder")
 	if len(parts) != 2 || !strings.Contains(parts[0], "remind me") || !strings.HasPrefix(parts[1], "delete") {
 		t.Fatal(parts)
+	}
+}
+
+// This bounded probe exercises the real Decisions API with the exact choice
+// set and state shape used by the action loop. It makes three Jev requests and
+// never writes records or calls an extraction model.
+func TestLiveJevActionLoopChoices(t *testing.T) {
+	if os.Getenv("ATLAS_LIVE_ORCHESTRATION") != "1" {
+		t.Skip("set ATLAS_LIVE_ORCHESTRATION=1 for three live Jev decisions")
+	}
+	key := os.Getenv("OPENROUTER_API_KEY")
+	if key == "" {
+		t.Fatal("OPENROUTER_API_KEY is required")
+	}
+	request := "Create a task to buy milk; create a note about the recipe"
+	steps := []struct {
+		text    string
+		pending []string
+		ledger  []string
+		want    string
+	}{
+		{"Create a task to buy milk", []string{"Create a task to buy milk", "create a note about the recipe"}, nil, "task"},
+		{"create a note about the recipe", []string{"create a note about the recipe"}, []string{"Create a task to buy milk => Saved task: Buy milk"}, "note"},
+		{request, nil, []string{"Create a task to buy milk => Saved task: Buy milk", "create a note about the recipe => Saved note: Use the family recipe"}, "finish"},
+	}
+	jev := routing.Jev{APIKey: key}
+	for _, step := range steps {
+		ctx, cancel := context.WithTimeout(t.Context(), 25*time.Second)
+		state := routing.State{Text: step.text, OriginalRequest: request, Timezone: "UTC", ReferenceAt: "2026-10-16T12:00:00Z", PendingActions: step.pending, ActionLedger: step.ledger}
+		result, err := jev.Evaluate(ctx, state, loopChoices(), "")
+		cancel()
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Logf("choice=%s want=%s confidence=%.3f input_tokens=%d output_tokens=%d", result.Decision.Choice, step.want, result.Decision.Confidence, result.Usage.InputTokens, result.Usage.OutputTokens)
+		if result.Decision.Choice != step.want {
+			t.Errorf("step %q: want %s, got %s", step.text, step.want, result.Decision.Choice)
+		}
+	}
+}
+
+// This exercises the HTTP conversation and reviewed writes while Jev makes
+// the three real action choices. Argument extraction stays fixture driven.
+func TestLiveJevActionLoopConversation(t *testing.T) {
+	if os.Getenv("ATLAS_LIVE_ORCHESTRATION") != "1" {
+		t.Skip("set ATLAS_LIVE_ORCHESTRATION=1 for three live Jev decisions")
+	}
+	key := os.Getenv("OPENROUTER_API_KEY")
+	if key == "" {
+		t.Fatal("OPENROUTER_API_KEY is required")
+	}
+	s, err := store.Open(filepath.Join(t.TempDir(), "db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	mux := http.NewServeMux()
+	routingRoutesWithService(mux, s, routingService{jev: routing.Jev{APIKey: key}, free: &scriptedLoopPlanner{}, configured: true, secret: "live-loop"})
+	send := batchTestSend(t, mux)
+	code, c := send("/api/v1/conversations/routing", map[string]any{"provider": "jev", "version": "1", "request_id": "live-loop", "text": "Create a task to buy milk; create a note about the recipe", "timezone": "UTC"})
+	if code != 201 || c["state"] != "awaiting_workflow_start" {
+		t.Fatal(code, c)
+	}
+	path := "/api/v1/conversations/routing/" + c["id"].(string) + "/reply"
+	for _, step := range []struct{ reply, state, tool string }{
+		{"start", "awaiting_confirmation", "task"},
+		{"yes", "saved", "task"},
+		{"continue", "awaiting_confirmation", "note"},
+		{"yes", "saved", "note"},
+		{"continue", "loop_complete", ""},
+	} {
+		code, c = send(path, map[string]any{"version": c["version"], "text": step.reply})
+		if code != 200 || c["state"] != step.state {
+			t.Fatalf("%s: %d %v", step.reply, code, c)
+		}
+		if step.tool != "" && c["route"].(map[string]any)["selected_tool"] != step.tool {
+			t.Fatalf("%s: selected %v, want %s", step.reply, c["route"].(map[string]any)["selected_tool"], step.tool)
+		}
+	}
+	workflow := c["workflow"].(map[string]any)
+	if workflow["finish_choice"] != "finish" || len(workflow["completed"].([]any)) != 2 {
+		t.Fatal(workflow)
+	}
+	tasks, _ := s.Tasks(t.Context())
+	notes, _ := s.Notes(t.Context())
+	if len(tasks) != 1 || len(notes) != 1 || tasks[0].Title != "Buy milk" || notes[0].Body != "Use the family recipe" {
+		t.Fatal(tasks, notes)
 	}
 }

@@ -99,7 +99,7 @@ func TestLiveJevOrderedWorkflow(t *testing.T) {
 		t.Fatal(err)
 	}
 	mux := http.NewServeMux()
-	routingRoutesWithService(mux, s, routingService{jev: routing.Jev{APIKey: key}, configured: true, secret: "live-workflow"})
+	routingRoutesWithService(mux, s, routingService{jev: routing.Jev{APIKey: key}, free: unavailablePlanner{}, configured: true, secret: "live-workflow"})
 	send := batchTestSend(t, mux)
 	code, c := send("/api/v1/conversations/routing", map[string]any{"provider": "jev", "version": "1", "request_id": "live-ordered-read", "text": "Find my tasks; find my reminders", "timezone": "UTC"})
 	if code != 201 || c["state"] != "awaiting_workflow_start" {
@@ -150,7 +150,7 @@ func TestLiveJevConversationGaps(t *testing.T) {
 		t.Fatal(err)
 	}
 	mux := http.NewServeMux()
-	routingRoutesWithService(mux, s, routingService{jev: routing.Jev{APIKey: key}, configured: true, secret: "live-gaps"})
+	routingRoutesWithService(mux, s, routingService{jev: routing.Jev{APIKey: key}, free: unavailablePlanner{}, configured: true, secret: "live-gaps"})
 	send := batchTestSend(t, mux)
 	reply := func(c map[string]any, value string) map[string]any {
 		t.Helper()
