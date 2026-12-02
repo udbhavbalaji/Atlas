@@ -7,12 +7,13 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
 func TestOfflineOrchestrationEvalReport(t *testing.T) {
 	suite, err := LoadOrchestrationEvalSuite()
-	if err != nil || len(suite.Cases) < 13 {
+	if err != nil || len(suite.Cases) <= 50 {
 		t.Fatal(err, len(suite.Cases))
 	}
 	report, err := RunOfflineOrchestrationEval(t.Context())
@@ -20,7 +21,7 @@ func TestOfflineOrchestrationEvalReport(t *testing.T) {
 		t.Fatal(err, report)
 	}
 	for _, c := range report.Cases {
-		if (c.ID == "separate_create_actions" || c.ID == "five_action_capture_and_read_chain") && !c.Passed {
+		if (c.ID == "separate_create_actions" || c.ID == "five_action_capture_and_read_chain" || strings.HasPrefix(c.Slice, "expanded/")) && !c.Passed {
 			t.Errorf("multi-step case %s failed: %+v", c.ID, c.Checks)
 		}
 		if c.Error != "" {
@@ -49,7 +50,7 @@ func TestOfflineEvalWebpageAndAPI(t *testing.T) {
 	w := httptest.NewRecorder()
 	h.ServeHTTP(w, httptest.NewRequestWithContext(context.Background(), http.MethodPost, "/api/v1/orchestration-evals/offline", nil))
 	var report OrchestrationEvalReport
-	if w.Code != http.StatusOK || json.Unmarshal(w.Body.Bytes(), &report) != nil || report.Total < 12 {
+	if w.Code != http.StatusOK || json.Unmarshal(w.Body.Bytes(), &report) != nil || report.Total <= 50 {
 		t.Fatal(w.Code, w.Body.String())
 	}
 	tasks, err := s.Tasks(t.Context())

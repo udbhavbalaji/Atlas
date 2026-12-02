@@ -39,6 +39,13 @@ func loopChoices() []routing.Action {
 		routing.Action{ID: "clarify", Description: "The next action or its record type is genuinely unclear. Ask the user before taking it."})
 }
 
+func finishLoopChoices() []routing.Action {
+	return []routing.Action{
+		{ID: "finish", Description: "The completed action ledger accounts for every action in the original request. End this orchestration turn."},
+		{ID: "clarify", Description: "The original request still contains an action missing from the completed ledger. Stop and ask the user to clarify the missing work."},
+	}
+}
+
 func (c *routingConversation) loopState(ctx context.Context, s *store.Store) (routing.State, error) {
 	plan := c.Workflow
 	if plan == nil || plan.Mode != "jev_loop" {
@@ -50,13 +57,17 @@ func (c *routingConversation) loopState(ctx context.Context, s *store.Store) (ro
 	for _, done := range plan.Completed {
 		state.ActionLedger = append(state.ActionLedger, done.Step+" => "+done.Summary)
 	}
-	if plan.Index < len(plan.Steps) {
+	if len(plan.Completed) < len(plan.Steps) && plan.Index < len(plan.Steps) {
 		state.PendingActions = append(state.PendingActions, plan.Steps[plan.Index:]...)
 	}
-	query := plan.OriginalRequest
-	if len(state.PendingActions) > 0 {
-		query = state.PendingActions[0]
+	if len(state.PendingActions) == 0 {
+		// The original request still belongs in the state as the audit trail, but
+		// repeating it as the current text can make a final decision look like a
+		// new request. There is no next action that needs record retrieval.
+		state.Text = "All planned actions have verified outcomes. No actions remain."
+		return state, nil
 	}
+	query := state.PendingActions[0]
 	var err error
 	state.Context, state.ContextTruncated, err = pipelineContext(ctx, s, query, "", "", 8)
 	return state, err
@@ -196,7 +207,7 @@ func (c *routingConversation) finishWorkflowLoop(r *http.Request, s *store.Store
 	if err != nil {
 		return err
 	}
-	decision, err := service.jev.Evaluate(r.Context(), state, loopChoices(), "")
+	decision, err := service.jev.Evaluate(r.Context(), state, finishLoopChoices(), "")
 	if err != nil {
 		return fmt.Errorf("finish loop choice: %w", err)
 	}

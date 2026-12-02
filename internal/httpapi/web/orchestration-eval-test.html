@@ -9,7 +9,7 @@ main{max-width:1120px;margin:0 auto;padding:24px}header{display:flex;justify-con
 </head>
 <body><main>
 <header><h1>Orchestration evals</h1><a href="/">Back to Atlas</a></header>
-<p>This focused lab runs scripted Jev and extractor cases against temporary databases. It makes no provider requests and never changes your Atlas records. A gap means the observed behavior differs from the target outcome; current gaps are expected while the orchestration overhaul is in progress.</p>
+<p>This focused lab runs scripted Jev and extractor cases against temporary databases. It makes no provider requests and never changes your Atlas records. A gap means the observed behavior differs from the target outcome.</p>
 <section><button id="run" type="button">Run offline suite</button> <button id="download" type="button" disabled>Download JSON report</button> <label>Inspect a CLI report (including live Jev/Groq runs) <input id="import" type="file" accept="application/json,.json"></label><p id="summary" role="status">Ready.</p><p id="slices"></p></section>
 <section><h2>Cases</h2><table><thead><tr><th>Result</th><th>Case</th><th>Slice</th><th>Decisions</th><th>Extraction</th><th>Time</th></tr></thead><tbody id="cases"></tbody></table></section>
 <section><h2>Case details</h2><pre id="details">Select a case after running the suite.</pre></section>

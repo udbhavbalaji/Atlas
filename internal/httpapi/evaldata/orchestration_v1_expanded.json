@@ -1,0 +1,387 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "expanded_lookup_01",
+      "slice": "expanded/retrieval",
+      "text": "Find my Asterion audit task",
+      "seed": [{"kind":"task","title":"Asterion audit","due_at":"2035-02-01T10:00:00Z"},{"kind":"task","title":"Marble sprint"}],
+      "decisions": ["read","lookup_task"],
+      "plan_error": true,
+      "intent": [{"tool":"lookup_task"}],
+      "expect": {"first_state":"answered","first_tool":"lookup_task","first_counts":{"tasks":2,"reminders":0,"notes":0},"first_source_title":"Asterion audit","context_contains":["Asterion audit"],"final_counts":{"tasks":2,"reminders":0,"notes":0},"final_records":[{"kind":"task","title":"Asterion audit","status":"open","due_at":"2035-02-01T10:00:00Z"},{"kind":"task","title":"Marble sprint","status":"open"}],"decision_calls":2,"planner_calls":1}
+    },
+    {
+      "id": "expanded_same_task_followups_01",
+      "slice": "expanded/repeated-reference",
+      "text": "Find my Asterion audit task",
+      "seed": [{"kind":"task","title":"Asterion audit","due_at":"2035-03-01T11:00:00Z"},{"kind":"task","title":"Marble sprint"}],
+      "decisions": ["read","lookup_task","read","lookup_task","read","lookup_task"],
+      "plan_error": true,
+      "intent": [{"tool":"lookup_task"},{"tool":"lookup_task"},{"tool":"lookup_task"}],
+      "expect": {"first_state":"answered","first_tool":"lookup_task","first_counts":{"tasks":2,"reminders":0,"notes":0},"first_source_title":"Asterion audit","context_contains":["Asterion audit"],"replies":[{"text":"When is it?","state":"answered","tool":"lookup_task","context_contains":["Asterion audit"],"source_title":"Asterion audit","same_source_as":0,"answer_contains":["Asterion audit"]},{"text":"Find it","state":"answered","tool":"lookup_task","context_contains":["Asterion audit"],"source_title":"Asterion audit","same_source_as":0,"answer_contains":["Asterion audit"]}],"final_counts":{"tasks":2,"reminders":0,"notes":0},"final_records":[{"kind":"task","title":"Asterion audit","status":"open","due_at":"2035-03-01T11:00:00Z"},{"kind":"task","title":"Marble sprint","status":"open"}],"decision_calls":6,"planner_calls":3}
+    },
+    {
+      "id": "expanded_lookup_02",
+      "slice": "expanded/retrieval",
+      "text": "When is Bluefin budget?",
+      "seed": [{"kind":"task","title":"Bluefin budget","due_at":"2035-02-02T10:00:00Z"},{"kind":"task","title":"Copper invoices"}],
+      "decisions": ["read","lookup_task"],
+      "plan_error": true,
+      "intent": [{"tool":"lookup_task"}],
+      "expect": {"first_state":"answered","first_tool":"lookup_task","first_counts":{"tasks":2,"reminders":0,"notes":0},"first_source_title":"Bluefin budget","context_contains":["Bluefin budget"],"final_counts":{"tasks":2,"reminders":0,"notes":0},"final_records":[{"kind":"task","title":"Bluefin budget","status":"open","due_at":"2035-02-02T10:00:00Z"},{"kind":"task","title":"Copper invoices","status":"open"}],"decision_calls":2,"planner_calls":1}
+    },
+    {
+      "id": "expanded_same_task_followups_02",
+      "slice": "expanded/repeated-reference",
+      "text": "Find my Bluefin budget task",
+      "seed": [{"kind":"task","title":"Bluefin budget","due_at":"2035-03-02T11:00:00Z"},{"kind":"task","title":"Copper invoices"}],
+      "decisions": ["read","lookup_task","read","lookup_task","read","lookup_task"],
+      "plan_error": true,
+      "intent": [{"tool":"lookup_task"},{"tool":"lookup_task"},{"tool":"lookup_task"}],
+      "expect": {"first_state":"answered","first_tool":"lookup_task","first_counts":{"tasks":2,"reminders":0,"notes":0},"first_source_title":"Bluefin budget","context_contains":["Bluefin budget"],"replies":[{"text":"Show that task","state":"answered","tool":"lookup_task","context_contains":["Bluefin budget"],"source_title":"Bluefin budget","same_source_as":0,"answer_contains":["Bluefin budget"]},{"text":"When is it due?","state":"answered","tool":"lookup_task","context_contains":["Bluefin budget"],"source_title":"Bluefin budget","same_source_as":0,"answer_contains":["Bluefin budget"]}],"final_counts":{"tasks":2,"reminders":0,"notes":0},"final_records":[{"kind":"task","title":"Bluefin budget","status":"open","due_at":"2035-03-02T11:00:00Z"},{"kind":"task","title":"Copper invoices","status":"open"}],"decision_calls":6,"planner_calls":3}
+    },
+    {
+      "id": "expanded_lookup_03",
+      "slice": "expanded/retrieval",
+      "text": "Show the Crescent interview task",
+      "seed": [{"kind":"task","title":"Crescent interview","due_at":"2035-02-03T10:00:00Z"},{"kind":"task","title":"Harbor errands"}],
+      "decisions": ["read","lookup_task"],
+      "plan_error": true,
+      "intent": [{"tool":"lookup_task"}],
+      "expect": {"first_state":"answered","first_tool":"lookup_task","first_counts":{"tasks":2,"reminders":0,"notes":0},"first_source_title":"Crescent interview","context_contains":["Crescent interview"],"final_counts":{"tasks":2,"reminders":0,"notes":0},"final_records":[{"kind":"task","title":"Crescent interview","status":"open","due_at":"2035-02-03T10:00:00Z"},{"kind":"task","title":"Harbor errands","status":"open"}],"decision_calls":2,"planner_calls":1}
+    },
+    {
+      "id": "expanded_same_task_followups_03",
+      "slice": "expanded/repeated-reference",
+      "text": "Find my Crescent interview task",
+      "seed": [{"kind":"task","title":"Crescent interview","due_at":"2035-03-03T11:00:00Z"},{"kind":"task","title":"Harbor errands"}],
+      "decisions": ["read","lookup_task","read","lookup_task","read","lookup_task"],
+      "plan_error": true,
+      "intent": [{"tool":"lookup_task"},{"tool":"lookup_task"},{"tool":"lookup_task"}],
+      "expect": {"first_state":"answered","first_tool":"lookup_task","first_counts":{"tasks":2,"reminders":0,"notes":0},"first_source_title":"Crescent interview","context_contains":["Crescent interview"],"replies":[{"text":"What is its status?","state":"answered","tool":"lookup_task","context_contains":["Crescent interview"],"source_title":"Crescent interview","same_source_as":0,"answer_contains":["Crescent interview"]},{"text":"Show that task","state":"answered","tool":"lookup_task","context_contains":["Crescent interview"],"source_title":"Crescent interview","same_source_as":0,"answer_contains":["Crescent interview"]}],"final_counts":{"tasks":2,"reminders":0,"notes":0},"final_records":[{"kind":"task","title":"Crescent interview","status":"open","due_at":"2035-03-03T11:00:00Z"},{"kind":"task","title":"Harbor errands","status":"open"}],"decision_calls":6,"planner_calls":3}
+    },
+    {
+      "id": "expanded_lookup_04",
+      "slice": "expanded/retrieval",
+      "text": "What is my Driftwood proposal task?",
+      "seed": [{"kind":"task","title":"Driftwood proposal","due_at":"2035-02-04T10:00:00Z"},{"kind":"task","title":"Orchid review"}],
+      "decisions": ["read","lookup_task"],
+      "plan_error": true,
+      "intent": [{"tool":"lookup_task"}],
+      "expect": {"first_state":"answered","first_tool":"lookup_task","first_counts":{"tasks":2,"reminders":0,"notes":0},"first_source_title":"Driftwood proposal","context_contains":["Driftwood proposal"],"final_counts":{"tasks":2,"reminders":0,"notes":0},"final_records":[{"kind":"task","title":"Driftwood proposal","status":"open","due_at":"2035-02-04T10:00:00Z"},{"kind":"task","title":"Orchid review","status":"open"}],"decision_calls":2,"planner_calls":1}
+    },
+    {
+      "id": "expanded_same_task_followups_04",
+      "slice": "expanded/repeated-reference",
+      "text": "Find my Driftwood proposal task",
+      "seed": [{"kind":"task","title":"Driftwood proposal","due_at":"2035-03-04T11:00:00Z"},{"kind":"task","title":"Orchid review"}],
+      "decisions": ["read","lookup_task","read","lookup_task","read","lookup_task"],
+      "plan_error": true,
+      "intent": [{"tool":"lookup_task"},{"tool":"lookup_task"},{"tool":"lookup_task"}],
+      "expect": {"first_state":"answered","first_tool":"lookup_task","first_counts":{"tasks":2,"reminders":0,"notes":0},"first_source_title":"Driftwood proposal","context_contains":["Driftwood proposal"],"replies":[{"text":"Find it","state":"answered","tool":"lookup_task","context_contains":["Driftwood proposal"],"source_title":"Driftwood proposal","same_source_as":0,"answer_contains":["Driftwood proposal"]},{"text":"Is that still open?","state":"answered","tool":"lookup_task","context_contains":["Driftwood proposal"],"source_title":"Driftwood proposal","same_source_as":0,"answer_contains":["Driftwood proposal"]}],"final_counts":{"tasks":2,"reminders":0,"notes":0},"final_records":[{"kind":"task","title":"Driftwood proposal","status":"open","due_at":"2035-03-04T11:00:00Z"},{"kind":"task","title":"Orchid review","status":"open"}],"decision_calls":6,"planner_calls":3}
+    },
+    {
+      "id": "expanded_lookup_05",
+      "slice": "expanded/retrieval",
+      "text": "Find my Evergreen inspection task",
+      "seed": [{"kind":"task","title":"Evergreen inspection","due_at":"2035-02-05T10:00:00Z"},{"kind":"task","title":"Quartz renewal"}],
+      "decisions": ["read","lookup_task"],
+      "plan_error": true,
+      "intent": [{"tool":"lookup_task"}],
+      "expect": {"first_state":"answered","first_tool":"lookup_task","first_counts":{"tasks":2,"reminders":0,"notes":0},"first_source_title":"Evergreen inspection","context_contains":["Evergreen inspection"],"final_counts":{"tasks":2,"reminders":0,"notes":0},"final_records":[{"kind":"task","title":"Evergreen inspection","status":"open","due_at":"2035-02-05T10:00:00Z"},{"kind":"task","title":"Quartz renewal","status":"open"}],"decision_calls":2,"planner_calls":1}
+    },
+    {
+      "id": "expanded_same_task_followups_05",
+      "slice": "expanded/repeated-reference",
+      "text": "Find my Evergreen inspection task",
+      "seed": [{"kind":"task","title":"Evergreen inspection","due_at":"2035-03-05T11:00:00Z"},{"kind":"task","title":"Quartz renewal"}],
+      "decisions": ["read","lookup_task","read","lookup_task","read","lookup_task"],
+      "plan_error": true,
+      "intent": [{"tool":"lookup_task"},{"tool":"lookup_task"},{"tool":"lookup_task"}],
+      "expect": {"first_state":"answered","first_tool":"lookup_task","first_counts":{"tasks":2,"reminders":0,"notes":0},"first_source_title":"Evergreen inspection","context_contains":["Evergreen inspection"],"replies":[{"text":"When is it due?","state":"answered","tool":"lookup_task","context_contains":["Evergreen inspection"],"source_title":"Evergreen inspection","same_source_as":0,"answer_contains":["Evergreen inspection"]},{"text":"What is its status?","state":"answered","tool":"lookup_task","context_contains":["Evergreen inspection"],"source_title":"Evergreen inspection","same_source_as":0,"answer_contains":["Evergreen inspection"]}],"final_counts":{"tasks":2,"reminders":0,"notes":0},"final_records":[{"kind":"task","title":"Evergreen inspection","status":"open","due_at":"2035-03-05T11:00:00Z"},{"kind":"task","title":"Quartz renewal","status":"open"}],"decision_calls":6,"planner_calls":3}
+    },
+    {
+      "id": "expanded_lookup_06",
+      "slice": "expanded/retrieval",
+      "text": "When is Firefly launch?",
+      "seed": [{"kind":"task","title":"Firefly launch","due_at":"2035-02-06T10:00:00Z"},{"kind":"task","title":"Raven handoff"}],
+      "decisions": ["read","lookup_task"],
+      "plan_error": true,
+      "intent": [{"tool":"lookup_task"}],
+      "expect": {"first_state":"answered","first_tool":"lookup_task","first_counts":{"tasks":2,"reminders":0,"notes":0},"first_source_title":"Firefly launch","context_contains":["Firefly launch"],"final_counts":{"tasks":2,"reminders":0,"notes":0},"final_records":[{"kind":"task","title":"Firefly launch","status":"open","due_at":"2035-02-06T10:00:00Z"},{"kind":"task","title":"Raven handoff","status":"open"}],"decision_calls":2,"planner_calls":1}
+    },
+    {
+      "id": "expanded_same_task_followups_06",
+      "slice": "expanded/repeated-reference",
+      "text": "Find my Firefly launch task",
+      "seed": [{"kind":"task","title":"Firefly launch","due_at":"2035-03-06T11:00:00Z"},{"kind":"task","title":"Raven handoff"}],
+      "decisions": ["read","lookup_task","read","lookup_task","read","lookup_task"],
+      "plan_error": true,
+      "intent": [{"tool":"lookup_task"},{"tool":"lookup_task"},{"tool":"lookup_task"}],
+      "expect": {"first_state":"answered","first_tool":"lookup_task","first_counts":{"tasks":2,"reminders":0,"notes":0},"first_source_title":"Firefly launch","context_contains":["Firefly launch"],"replies":[{"text":"Is that still open?","state":"answered","tool":"lookup_task","context_contains":["Firefly launch"],"source_title":"Firefly launch","same_source_as":0,"answer_contains":["Firefly launch"]},{"text":"Find it","state":"answered","tool":"lookup_task","context_contains":["Firefly launch"],"source_title":"Firefly launch","same_source_as":0,"answer_contains":["Firefly launch"]}],"final_counts":{"tasks":2,"reminders":0,"notes":0},"final_records":[{"kind":"task","title":"Firefly launch","status":"open","due_at":"2035-03-06T11:00:00Z"},{"kind":"task","title":"Raven handoff","status":"open"}],"decision_calls":6,"planner_calls":3}
+    },
+    {
+      "id": "expanded_lookup_07",
+      "slice": "expanded/retrieval",
+      "text": "Show the Granite presentation task",
+      "seed": [{"kind":"task","title":"Granite presentation","due_at":"2035-02-07T10:00:00Z"},{"kind":"task","title":"Willow planning"}],
+      "decisions": ["read","lookup_task"],
+      "plan_error": true,
+      "intent": [{"tool":"lookup_task"}],
+      "expect": {"first_state":"answered","first_tool":"lookup_task","first_counts":{"tasks":2,"reminders":0,"notes":0},"first_source_title":"Granite presentation","context_contains":["Granite presentation"],"final_counts":{"tasks":2,"reminders":0,"notes":0},"final_records":[{"kind":"task","title":"Granite presentation","status":"open","due_at":"2035-02-07T10:00:00Z"},{"kind":"task","title":"Willow planning","status":"open"}],"decision_calls":2,"planner_calls":1}
+    },
+    {
+      "id": "expanded_same_task_followups_07",
+      "slice": "expanded/repeated-reference",
+      "text": "Find my Granite presentation task",
+      "seed": [{"kind":"task","title":"Granite presentation","due_at":"2035-03-07T11:00:00Z"},{"kind":"task","title":"Willow planning"}],
+      "decisions": ["read","lookup_task","read","lookup_task","read","lookup_task"],
+      "plan_error": true,
+      "intent": [{"tool":"lookup_task"},{"tool":"lookup_task"},{"tool":"lookup_task"}],
+      "expect": {"first_state":"answered","first_tool":"lookup_task","first_counts":{"tasks":2,"reminders":0,"notes":0},"first_source_title":"Granite presentation","context_contains":["Granite presentation"],"replies":[{"text":"When is it?","state":"answered","tool":"lookup_task","context_contains":["Granite presentation"],"source_title":"Granite presentation","same_source_as":0,"answer_contains":["Granite presentation"]},{"text":"Find it","state":"answered","tool":"lookup_task","context_contains":["Granite presentation"],"source_title":"Granite presentation","same_source_as":0,"answer_contains":["Granite presentation"]}],"final_counts":{"tasks":2,"reminders":0,"notes":0},"final_records":[{"kind":"task","title":"Granite presentation","status":"open","due_at":"2035-03-07T11:00:00Z"},{"kind":"task","title":"Willow planning","status":"open"}],"decision_calls":6,"planner_calls":3}
+    },
+    {
+      "id": "expanded_lookup_08",
+      "slice": "expanded/retrieval",
+      "text": "What is my Highland booking task?",
+      "seed": [{"kind":"task","title":"Highland booking","due_at":"2035-02-08T10:00:00Z"},{"kind":"task","title":"Tundra repairs"}],
+      "decisions": ["read","lookup_task"],
+      "plan_error": true,
+      "intent": [{"tool":"lookup_task"}],
+      "expect": {"first_state":"answered","first_tool":"lookup_task","first_counts":{"tasks":2,"reminders":0,"notes":0},"first_source_title":"Highland booking","context_contains":["Highland booking"],"final_counts":{"tasks":2,"reminders":0,"notes":0},"final_records":[{"kind":"task","title":"Highland booking","status":"open","due_at":"2035-02-08T10:00:00Z"},{"kind":"task","title":"Tundra repairs","status":"open"}],"decision_calls":2,"planner_calls":1}
+    },
+    {
+      "id": "expanded_same_task_followups_08",
+      "slice": "expanded/repeated-reference",
+      "text": "Find my Highland booking task",
+      "seed": [{"kind":"task","title":"Highland booking","due_at":"2035-03-08T11:00:00Z"},{"kind":"task","title":"Tundra repairs"}],
+      "decisions": ["read","lookup_task","read","lookup_task","read","lookup_task"],
+      "plan_error": true,
+      "intent": [{"tool":"lookup_task"},{"tool":"lookup_task"},{"tool":"lookup_task"}],
+      "expect": {"first_state":"answered","first_tool":"lookup_task","first_counts":{"tasks":2,"reminders":0,"notes":0},"first_source_title":"Highland booking","context_contains":["Highland booking"],"replies":[{"text":"Show that task","state":"answered","tool":"lookup_task","context_contains":["Highland booking"],"source_title":"Highland booking","same_source_as":0,"answer_contains":["Highland booking"]},{"text":"When is it due?","state":"answered","tool":"lookup_task","context_contains":["Highland booking"],"source_title":"Highland booking","same_source_as":0,"answer_contains":["Highland booking"]}],"final_counts":{"tasks":2,"reminders":0,"notes":0},"final_records":[{"kind":"task","title":"Highland booking","status":"open","due_at":"2035-03-08T11:00:00Z"},{"kind":"task","title":"Tundra repairs","status":"open"}],"decision_calls":6,"planner_calls":3}
+    },
+    {
+      "id": "expanded_lookup_09",
+      "slice": "expanded/retrieval",
+      "text": "Find my Ivory rehearsal task",
+      "seed": [{"kind":"task","title":"Ivory rehearsal","due_at":"2035-02-09T10:00:00Z"},{"kind":"task","title":"Pioneer purchase"}],
+      "decisions": ["read","lookup_task"],
+      "plan_error": true,
+      "intent": [{"tool":"lookup_task"}],
+      "expect": {"first_state":"answered","first_tool":"lookup_task","first_counts":{"tasks":2,"reminders":0,"notes":0},"first_source_title":"Ivory rehearsal","context_contains":["Ivory rehearsal"],"final_counts":{"tasks":2,"reminders":0,"notes":0},"final_records":[{"kind":"task","title":"Ivory rehearsal","status":"open","due_at":"2035-02-09T10:00:00Z"},{"kind":"task","title":"Pioneer purchase","status":"open"}],"decision_calls":2,"planner_calls":1}
+    },
+    {
+      "id": "expanded_same_task_followups_09",
+      "slice": "expanded/repeated-reference",
+      "text": "Find my Ivory rehearsal task",
+      "seed": [{"kind":"task","title":"Ivory rehearsal","due_at":"2035-03-09T11:00:00Z"},{"kind":"task","title":"Pioneer purchase"}],
+      "decisions": ["read","lookup_task","read","lookup_task","read","lookup_task"],
+      "plan_error": true,
+      "intent": [{"tool":"lookup_task"},{"tool":"lookup_task"},{"tool":"lookup_task"}],
+      "expect": {"first_state":"answered","first_tool":"lookup_task","first_counts":{"tasks":2,"reminders":0,"notes":0},"first_source_title":"Ivory rehearsal","context_contains":["Ivory rehearsal"],"replies":[{"text":"What is its status?","state":"answered","tool":"lookup_task","context_contains":["Ivory rehearsal"],"source_title":"Ivory rehearsal","same_source_as":0,"answer_contains":["Ivory rehearsal"]},{"text":"Show that task","state":"answered","tool":"lookup_task","context_contains":["Ivory rehearsal"],"source_title":"Ivory rehearsal","same_source_as":0,"answer_contains":["Ivory rehearsal"]}],"final_counts":{"tasks":2,"reminders":0,"notes":0},"final_records":[{"kind":"task","title":"Ivory rehearsal","status":"open","due_at":"2035-03-09T11:00:00Z"},{"kind":"task","title":"Pioneer purchase","status":"open"}],"decision_calls":6,"planner_calls":3}
+    },
+    {
+      "id": "expanded_lookup_10",
+      "slice": "expanded/retrieval",
+      "text": "When is Juniper migration?",
+      "seed": [{"kind":"task","title":"Juniper migration","due_at":"2035-02-10T10:00:00Z"},{"kind":"task","title":"Cobalt testing"}],
+      "decisions": ["read","lookup_task"],
+      "plan_error": true,
+      "intent": [{"tool":"lookup_task"}],
+      "expect": {"first_state":"answered","first_tool":"lookup_task","first_counts":{"tasks":2,"reminders":0,"notes":0},"first_source_title":"Juniper migration","context_contains":["Juniper migration"],"final_counts":{"tasks":2,"reminders":0,"notes":0},"final_records":[{"kind":"task","title":"Cobalt testing","status":"open"},{"kind":"task","title":"Juniper migration","status":"open","due_at":"2035-02-10T10:00:00Z"}],"decision_calls":2,"planner_calls":1}
+    },
+    {
+      "id": "expanded_same_task_followups_10",
+      "slice": "expanded/repeated-reference",
+      "text": "Find my Juniper migration task",
+      "seed": [{"kind":"task","title":"Juniper migration","due_at":"2035-03-10T11:00:00Z"},{"kind":"task","title":"Cobalt testing"}],
+      "decisions": ["read","lookup_task","read","lookup_task","read","lookup_task"],
+      "plan_error": true,
+      "intent": [{"tool":"lookup_task"},{"tool":"lookup_task"},{"tool":"lookup_task"}],
+      "expect": {"first_state":"answered","first_tool":"lookup_task","first_counts":{"tasks":2,"reminders":0,"notes":0},"first_source_title":"Juniper migration","context_contains":["Juniper migration"],"replies":[{"text":"Find it","state":"answered","tool":"lookup_task","context_contains":["Juniper migration"],"source_title":"Juniper migration","same_source_as":0,"answer_contains":["Juniper migration"]},{"text":"Is that still open?","state":"answered","tool":"lookup_task","context_contains":["Juniper migration"],"source_title":"Juniper migration","same_source_as":0,"answer_contains":["Juniper migration"]}],"final_counts":{"tasks":2,"reminders":0,"notes":0},"final_records":[{"kind":"task","title":"Cobalt testing","status":"open"},{"kind":"task","title":"Juniper migration","status":"open","due_at":"2035-03-10T11:00:00Z"}],"decision_calls":6,"planner_calls":3}
+    },
+    {
+      "id": "expanded_lookup_11",
+      "slice": "expanded/retrieval",
+      "text": "Show the Kestrel briefing task",
+      "seed": [{"kind":"task","title":"Kestrel briefing","due_at":"2035-02-11T10:00:00Z"},{"kind":"task","title":"Maple cleanup"}],
+      "decisions": ["read","lookup_task"],
+      "plan_error": true,
+      "intent": [{"tool":"lookup_task"}],
+      "expect": {"first_state":"answered","first_tool":"lookup_task","first_counts":{"tasks":2,"reminders":0,"notes":0},"first_source_title":"Kestrel briefing","context_contains":["Kestrel briefing"],"final_counts":{"tasks":2,"reminders":0,"notes":0},"final_records":[{"kind":"task","title":"Kestrel briefing","status":"open","due_at":"2035-02-11T10:00:00Z"},{"kind":"task","title":"Maple cleanup","status":"open"}],"decision_calls":2,"planner_calls":1}
+    },
+    {
+      "id": "expanded_same_task_followups_11",
+      "slice": "expanded/repeated-reference",
+      "text": "Find my Kestrel briefing task",
+      "seed": [{"kind":"task","title":"Kestrel briefing","due_at":"2035-03-11T11:00:00Z"},{"kind":"task","title":"Maple cleanup"}],
+      "decisions": ["read","lookup_task","read","lookup_task","read","lookup_task"],
+      "plan_error": true,
+      "intent": [{"tool":"lookup_task"},{"tool":"lookup_task"},{"tool":"lookup_task"}],
+      "expect": {"first_state":"answered","first_tool":"lookup_task","first_counts":{"tasks":2,"reminders":0,"notes":0},"first_source_title":"Kestrel briefing","context_contains":["Kestrel briefing"],"replies":[{"text":"When is it due?","state":"answered","tool":"lookup_task","context_contains":["Kestrel briefing"],"source_title":"Kestrel briefing","same_source_as":0,"answer_contains":["Kestrel briefing"]},{"text":"What is its status?","state":"answered","tool":"lookup_task","context_contains":["Kestrel briefing"],"source_title":"Kestrel briefing","same_source_as":0,"answer_contains":["Kestrel briefing"]}],"final_counts":{"tasks":2,"reminders":0,"notes":0},"final_records":[{"kind":"task","title":"Kestrel briefing","status":"open","due_at":"2035-03-11T11:00:00Z"},{"kind":"task","title":"Maple cleanup","status":"open"}],"decision_calls":6,"planner_calls":3}
+    },
+    {
+      "id": "expanded_lookup_12",
+      "slice": "expanded/retrieval",
+      "text": "What is my Lighthouse meeting task?",
+      "seed": [{"kind":"task","title":"Lighthouse meeting","due_at":"2035-02-12T10:00:00Z"},{"kind":"task","title":"Nimbus filing"}],
+      "decisions": ["read","lookup_task"],
+      "plan_error": true,
+      "intent": [{"tool":"lookup_task"}],
+      "expect": {"first_state":"answered","first_tool":"lookup_task","first_counts":{"tasks":2,"reminders":0,"notes":0},"first_source_title":"Lighthouse meeting","context_contains":["Lighthouse meeting"],"final_counts":{"tasks":2,"reminders":0,"notes":0},"final_records":[{"kind":"task","title":"Lighthouse meeting","status":"open","due_at":"2035-02-12T10:00:00Z"},{"kind":"task","title":"Nimbus filing","status":"open"}],"decision_calls":2,"planner_calls":1}
+    },
+    {
+      "id": "expanded_same_task_followups_12",
+      "slice": "expanded/repeated-reference",
+      "text": "Find my Lighthouse meeting task",
+      "seed": [{"kind":"task","title":"Lighthouse meeting","due_at":"2035-03-12T11:00:00Z"},{"kind":"task","title":"Nimbus filing"}],
+      "decisions": ["read","lookup_task","read","lookup_task","read","lookup_task"],
+      "plan_error": true,
+      "intent": [{"tool":"lookup_task"},{"tool":"lookup_task"},{"tool":"lookup_task"}],
+      "expect": {"first_state":"answered","first_tool":"lookup_task","first_counts":{"tasks":2,"reminders":0,"notes":0},"first_source_title":"Lighthouse meeting","context_contains":["Lighthouse meeting"],"replies":[{"text":"Is that still open?","state":"answered","tool":"lookup_task","context_contains":["Lighthouse meeting"],"source_title":"Lighthouse meeting","same_source_as":0,"answer_contains":["Lighthouse meeting"]},{"text":"Find it","state":"answered","tool":"lookup_task","context_contains":["Lighthouse meeting"],"source_title":"Lighthouse meeting","same_source_as":0,"answer_contains":["Lighthouse meeting"]}],"final_counts":{"tasks":2,"reminders":0,"notes":0},"final_records":[{"kind":"task","title":"Lighthouse meeting","status":"open","due_at":"2035-03-12T11:00:00Z"},{"kind":"task","title":"Nimbus filing","status":"open"}],"decision_calls":6,"planner_calls":3}
+    },
+    {
+      "id": "expanded_workflow_same_task_01",
+      "slice": "expanded/workflow-reference",
+      "text": "Create a task to prepare Asterion audit; create a note about Asterion audit; find my Asterion audit task; show the Asterion audit task again",
+      "decisions": ["task","note","lookup_task","lookup_task","finish"],
+      "plans": [{"action":"task","kind":"task","title":"Prepare Asterion audit"},{"action":"note","kind":"note","note_body":"Keep the Asterion audit checklist"},{},{}],
+      "intent": [{"tool":"task"},{"tool":"note"},{"tool":"lookup_task"},{"tool":"lookup_task"}],
+      "expect": {"first_state":"awaiting_workflow_start","operation_count":4,"first_counts":{"tasks":0,"reminders":0,"notes":0},"replies":[{"text":"start","state":"awaiting_confirmation","tool":"task","counts":{"tasks":0,"reminders":0,"notes":0}},{"text":"yes","state":"saved","counts":{"tasks":1,"reminders":0,"notes":0}},{"text":"continue","state":"awaiting_confirmation","tool":"note","completed":1,"counts":{"tasks":1,"reminders":0,"notes":0}},{"text":"yes","state":"saved","counts":{"tasks":1,"reminders":0,"notes":1}},{"text":"continue","state":"answered","tool":"lookup_task","completed":2,"counts":{"tasks":1,"reminders":0,"notes":1},"context_contains":["Prepare Asterion audit"],"source_title":"Prepare Asterion audit","answer_contains":["Prepare Asterion audit"]},{"text":"continue","state":"answered","tool":"lookup_task","completed":3,"counts":{"tasks":1,"reminders":0,"notes":1},"context_contains":["Prepare Asterion audit"],"source_title":"Prepare Asterion audit","same_source_as":5,"answer_contains":["Prepare Asterion audit"]},{"text":"continue","state":"loop_complete","completed":4,"finish_choice":"finish","counts":{"tasks":1,"reminders":0,"notes":1}}],"final_counts":{"tasks":1,"reminders":0,"notes":1},"final_records":[{"kind":"note","body":"Keep the Asterion audit checklist","links":[]},{"kind":"task","title":"Prepare Asterion audit","status":"open"}],"decision_calls":5,"planner_calls":4}
+    },
+    {
+      "id": "expanded_workflow_same_task_02",
+      "slice": "expanded/workflow-reference",
+      "text": "Create a task to prepare Bluefin budget; create a note about Bluefin budget; find my Bluefin budget task; show the Bluefin budget task again",
+      "decisions": ["task","note","lookup_task","lookup_task","finish"],
+      "plans": [{"action":"task","kind":"task","title":"Prepare Bluefin budget"},{"action":"note","kind":"note","note_body":"Keep the Bluefin budget checklist"},{},{}],
+      "intent": [{"tool":"task"},{"tool":"note"},{"tool":"lookup_task"},{"tool":"lookup_task"}],
+      "expect": {"first_state":"awaiting_workflow_start","operation_count":4,"first_counts":{"tasks":0,"reminders":0,"notes":0},"replies":[{"text":"start","state":"awaiting_confirmation","tool":"task","counts":{"tasks":0,"reminders":0,"notes":0}},{"text":"yes","state":"saved","counts":{"tasks":1,"reminders":0,"notes":0}},{"text":"continue","state":"awaiting_confirmation","tool":"note","completed":1,"counts":{"tasks":1,"reminders":0,"notes":0}},{"text":"yes","state":"saved","counts":{"tasks":1,"reminders":0,"notes":1}},{"text":"continue","state":"answered","tool":"lookup_task","completed":2,"counts":{"tasks":1,"reminders":0,"notes":1},"context_contains":["Prepare Bluefin budget"],"source_title":"Prepare Bluefin budget","answer_contains":["Prepare Bluefin budget"]},{"text":"continue","state":"answered","tool":"lookup_task","completed":3,"counts":{"tasks":1,"reminders":0,"notes":1},"context_contains":["Prepare Bluefin budget"],"source_title":"Prepare Bluefin budget","same_source_as":5,"answer_contains":["Prepare Bluefin budget"]},{"text":"continue","state":"loop_complete","completed":4,"finish_choice":"finish","counts":{"tasks":1,"reminders":0,"notes":1}}],"final_counts":{"tasks":1,"reminders":0,"notes":1},"final_records":[{"kind":"note","body":"Keep the Bluefin budget checklist","links":[]},{"kind":"task","title":"Prepare Bluefin budget","status":"open"}],"decision_calls":5,"planner_calls":4}
+    },
+    {
+      "id": "expanded_workflow_same_task_03",
+      "slice": "expanded/workflow-reference",
+      "text": "Create a task to prepare Crescent interview; create a note about Crescent interview; find my Crescent interview task; show the Crescent interview task again",
+      "decisions": ["task","note","lookup_task","lookup_task","finish"],
+      "plans": [{"action":"task","kind":"task","title":"Prepare Crescent interview"},{"action":"note","kind":"note","note_body":"Keep the Crescent interview checklist"},{},{}],
+      "intent": [{"tool":"task"},{"tool":"note"},{"tool":"lookup_task"},{"tool":"lookup_task"}],
+      "expect": {"first_state":"awaiting_workflow_start","operation_count":4,"first_counts":{"tasks":0,"reminders":0,"notes":0},"replies":[{"text":"start","state":"awaiting_confirmation","tool":"task","counts":{"tasks":0,"reminders":0,"notes":0}},{"text":"yes","state":"saved","counts":{"tasks":1,"reminders":0,"notes":0}},{"text":"continue","state":"awaiting_confirmation","tool":"note","completed":1,"counts":{"tasks":1,"reminders":0,"notes":0}},{"text":"yes","state":"saved","counts":{"tasks":1,"reminders":0,"notes":1}},{"text":"continue","state":"answered","tool":"lookup_task","completed":2,"counts":{"tasks":1,"reminders":0,"notes":1},"context_contains":["Prepare Crescent interview"],"source_title":"Prepare Crescent interview","answer_contains":["Prepare Crescent interview"]},{"text":"continue","state":"answered","tool":"lookup_task","completed":3,"counts":{"tasks":1,"reminders":0,"notes":1},"context_contains":["Prepare Crescent interview"],"source_title":"Prepare Crescent interview","same_source_as":5,"answer_contains":["Prepare Crescent interview"]},{"text":"continue","state":"loop_complete","completed":4,"finish_choice":"finish","counts":{"tasks":1,"reminders":0,"notes":1}}],"final_counts":{"tasks":1,"reminders":0,"notes":1},"final_records":[{"kind":"note","body":"Keep the Crescent interview checklist","links":[]},{"kind":"task","title":"Prepare Crescent interview","status":"open"}],"decision_calls":5,"planner_calls":4}
+    },
+    {
+      "id": "expanded_workflow_same_task_04",
+      "slice": "expanded/workflow-reference",
+      "text": "Create a task to prepare Driftwood proposal; create a note about Driftwood proposal; find my Driftwood proposal task; show the Driftwood proposal task again",
+      "decisions": ["task","note","lookup_task","lookup_task","finish"],
+      "plans": [{"action":"task","kind":"task","title":"Prepare Driftwood proposal"},{"action":"note","kind":"note","note_body":"Keep the Driftwood proposal checklist"},{},{}],
+      "intent": [{"tool":"task"},{"tool":"note"},{"tool":"lookup_task"},{"tool":"lookup_task"}],
+      "expect": {"first_state":"awaiting_workflow_start","operation_count":4,"first_counts":{"tasks":0,"reminders":0,"notes":0},"replies":[{"text":"start","state":"awaiting_confirmation","tool":"task","counts":{"tasks":0,"reminders":0,"notes":0}},{"text":"yes","state":"saved","counts":{"tasks":1,"reminders":0,"notes":0}},{"text":"continue","state":"awaiting_confirmation","tool":"note","completed":1,"counts":{"tasks":1,"reminders":0,"notes":0}},{"text":"yes","state":"saved","counts":{"tasks":1,"reminders":0,"notes":1}},{"text":"continue","state":"answered","tool":"lookup_task","completed":2,"counts":{"tasks":1,"reminders":0,"notes":1},"context_contains":["Prepare Driftwood proposal"],"source_title":"Prepare Driftwood proposal","answer_contains":["Prepare Driftwood proposal"]},{"text":"continue","state":"answered","tool":"lookup_task","completed":3,"counts":{"tasks":1,"reminders":0,"notes":1},"context_contains":["Prepare Driftwood proposal"],"source_title":"Prepare Driftwood proposal","same_source_as":5,"answer_contains":["Prepare Driftwood proposal"]},{"text":"continue","state":"loop_complete","completed":4,"finish_choice":"finish","counts":{"tasks":1,"reminders":0,"notes":1}}],"final_counts":{"tasks":1,"reminders":0,"notes":1},"final_records":[{"kind":"note","body":"Keep the Driftwood proposal checklist","links":[]},{"kind":"task","title":"Prepare Driftwood proposal","status":"open"}],"decision_calls":5,"planner_calls":4}
+    },
+    {
+      "id": "expanded_workflow_same_task_05",
+      "slice": "expanded/workflow-reference",
+      "text": "Create a task to prepare Evergreen inspection; create a note about Evergreen inspection; find my Evergreen inspection task; show the Evergreen inspection task again",
+      "decisions": ["task","note","lookup_task","lookup_task","finish"],
+      "plans": [{"action":"task","kind":"task","title":"Prepare Evergreen inspection"},{"action":"note","kind":"note","note_body":"Keep the Evergreen inspection checklist"},{},{}],
+      "intent": [{"tool":"task"},{"tool":"note"},{"tool":"lookup_task"},{"tool":"lookup_task"}],
+      "expect": {"first_state":"awaiting_workflow_start","operation_count":4,"first_counts":{"tasks":0,"reminders":0,"notes":0},"replies":[{"text":"start","state":"awaiting_confirmation","tool":"task","counts":{"tasks":0,"reminders":0,"notes":0}},{"text":"yes","state":"saved","counts":{"tasks":1,"reminders":0,"notes":0}},{"text":"continue","state":"awaiting_confirmation","tool":"note","completed":1,"counts":{"tasks":1,"reminders":0,"notes":0}},{"text":"yes","state":"saved","counts":{"tasks":1,"reminders":0,"notes":1}},{"text":"continue","state":"answered","tool":"lookup_task","completed":2,"counts":{"tasks":1,"reminders":0,"notes":1},"context_contains":["Prepare Evergreen inspection"],"source_title":"Prepare Evergreen inspection","answer_contains":["Prepare Evergreen inspection"]},{"text":"continue","state":"answered","tool":"lookup_task","completed":3,"counts":{"tasks":1,"reminders":0,"notes":1},"context_contains":["Prepare Evergreen inspection"],"source_title":"Prepare Evergreen inspection","same_source_as":5,"answer_contains":["Prepare Evergreen inspection"]},{"text":"continue","state":"loop_complete","completed":4,"finish_choice":"finish","counts":{"tasks":1,"reminders":0,"notes":1}}],"final_counts":{"tasks":1,"reminders":0,"notes":1},"final_records":[{"kind":"note","body":"Keep the Evergreen inspection checklist","links":[]},{"kind":"task","title":"Prepare Evergreen inspection","status":"open"}],"decision_calls":5,"planner_calls":4}
+    },
+    {
+      "id": "expanded_workflow_same_task_06",
+      "slice": "expanded/workflow-reference",
+      "text": "Create a task to prepare Firefly launch; create a note about Firefly launch; find my Firefly launch task; show the Firefly launch task again",
+      "decisions": ["task","note","lookup_task","lookup_task","finish"],
+      "plans": [{"action":"task","kind":"task","title":"Prepare Firefly launch"},{"action":"note","kind":"note","note_body":"Keep the Firefly launch checklist"},{},{}],
+      "intent": [{"tool":"task"},{"tool":"note"},{"tool":"lookup_task"},{"tool":"lookup_task"}],
+      "expect": {"first_state":"awaiting_workflow_start","operation_count":4,"first_counts":{"tasks":0,"reminders":0,"notes":0},"replies":[{"text":"start","state":"awaiting_confirmation","tool":"task","counts":{"tasks":0,"reminders":0,"notes":0}},{"text":"yes","state":"saved","counts":{"tasks":1,"reminders":0,"notes":0}},{"text":"continue","state":"awaiting_confirmation","tool":"note","completed":1,"counts":{"tasks":1,"reminders":0,"notes":0}},{"text":"yes","state":"saved","counts":{"tasks":1,"reminders":0,"notes":1}},{"text":"continue","state":"answered","tool":"lookup_task","completed":2,"counts":{"tasks":1,"reminders":0,"notes":1},"context_contains":["Prepare Firefly launch"],"source_title":"Prepare Firefly launch","answer_contains":["Prepare Firefly launch"]},{"text":"continue","state":"answered","tool":"lookup_task","completed":3,"counts":{"tasks":1,"reminders":0,"notes":1},"context_contains":["Prepare Firefly launch"],"source_title":"Prepare Firefly launch","same_source_as":5,"answer_contains":["Prepare Firefly launch"]},{"text":"continue","state":"loop_complete","completed":4,"finish_choice":"finish","counts":{"tasks":1,"reminders":0,"notes":1}}],"final_counts":{"tasks":1,"reminders":0,"notes":1},"final_records":[{"kind":"note","body":"Keep the Firefly launch checklist","links":[]},{"kind":"task","title":"Prepare Firefly launch","status":"open"}],"decision_calls":5,"planner_calls":4}
+    },
+    {
+      "id": "expanded_workflow_same_task_07",
+      "slice": "expanded/workflow-reference",
+      "text": "Create a task to prepare Granite presentation; create a note about Granite presentation; find my Granite presentation task; show the Granite presentation task again",
+      "decisions": ["task","note","lookup_task","lookup_task","finish"],
+      "plans": [{"action":"task","kind":"task","title":"Prepare Granite presentation"},{"action":"note","kind":"note","note_body":"Keep the Granite presentation checklist"},{},{}],
+      "intent": [{"tool":"task"},{"tool":"note"},{"tool":"lookup_task"},{"tool":"lookup_task"}],
+      "expect": {"first_state":"awaiting_workflow_start","operation_count":4,"first_counts":{"tasks":0,"reminders":0,"notes":0},"replies":[{"text":"start","state":"awaiting_confirmation","tool":"task","counts":{"tasks":0,"reminders":0,"notes":0}},{"text":"yes","state":"saved","counts":{"tasks":1,"reminders":0,"notes":0}},{"text":"continue","state":"awaiting_confirmation","tool":"note","completed":1,"counts":{"tasks":1,"reminders":0,"notes":0}},{"text":"yes","state":"saved","counts":{"tasks":1,"reminders":0,"notes":1}},{"text":"continue","state":"answered","tool":"lookup_task","completed":2,"counts":{"tasks":1,"reminders":0,"notes":1},"context_contains":["Prepare Granite presentation"],"source_title":"Prepare Granite presentation","answer_contains":["Prepare Granite presentation"]},{"text":"continue","state":"answered","tool":"lookup_task","completed":3,"counts":{"tasks":1,"reminders":0,"notes":1},"context_contains":["Prepare Granite presentation"],"source_title":"Prepare Granite presentation","same_source_as":5,"answer_contains":["Prepare Granite presentation"]},{"text":"continue","state":"loop_complete","completed":4,"finish_choice":"finish","counts":{"tasks":1,"reminders":0,"notes":1}}],"final_counts":{"tasks":1,"reminders":0,"notes":1},"final_records":[{"kind":"note","body":"Keep the Granite presentation checklist","links":[]},{"kind":"task","title":"Prepare Granite presentation","status":"open"}],"decision_calls":5,"planner_calls":4}
+    },
+    {
+      "id": "expanded_workflow_same_task_08",
+      "slice": "expanded/workflow-reference",
+      "text": "Create a task to prepare Highland booking; create a note about Highland booking; find my Highland booking task; show the Highland booking task again",
+      "decisions": ["task","note","lookup_task","lookup_task","finish"],
+      "plans": [{"action":"task","kind":"task","title":"Prepare Highland booking"},{"action":"note","kind":"note","note_body":"Keep the Highland booking checklist"},{},{}],
+      "intent": [{"tool":"task"},{"tool":"note"},{"tool":"lookup_task"},{"tool":"lookup_task"}],
+      "expect": {"first_state":"awaiting_workflow_start","operation_count":4,"first_counts":{"tasks":0,"reminders":0,"notes":0},"replies":[{"text":"start","state":"awaiting_confirmation","tool":"task","counts":{"tasks":0,"reminders":0,"notes":0}},{"text":"yes","state":"saved","counts":{"tasks":1,"reminders":0,"notes":0}},{"text":"continue","state":"awaiting_confirmation","tool":"note","completed":1,"counts":{"tasks":1,"reminders":0,"notes":0}},{"text":"yes","state":"saved","counts":{"tasks":1,"reminders":0,"notes":1}},{"text":"continue","state":"answered","tool":"lookup_task","completed":2,"counts":{"tasks":1,"reminders":0,"notes":1},"context_contains":["Prepare Highland booking"],"source_title":"Prepare Highland booking","answer_contains":["Prepare Highland booking"]},{"text":"continue","state":"answered","tool":"lookup_task","completed":3,"counts":{"tasks":1,"reminders":0,"notes":1},"context_contains":["Prepare Highland booking"],"source_title":"Prepare Highland booking","same_source_as":5,"answer_contains":["Prepare Highland booking"]},{"text":"continue","state":"loop_complete","completed":4,"finish_choice":"finish","counts":{"tasks":1,"reminders":0,"notes":1}}],"final_counts":{"tasks":1,"reminders":0,"notes":1},"final_records":[{"kind":"note","body":"Keep the Highland booking checklist","links":[]},{"kind":"task","title":"Prepare Highland booking","status":"open"}],"decision_calls":5,"planner_calls":4}
+    },
+    {
+      "id": "expanded_chain_06_actions",
+      "slice": "expanded/long-chain",
+      "text": "Create a task for Anchorword6; create a note about Sideword6_1; create a task for Sideword6_2; create a note about Sideword6_3; find my Anchorword6 task; show the Anchorword6 task again",
+      "decisions": ["task","note","task","note","lookup_task","lookup_task","finish"],
+      "plans": [{"action":"task","kind":"task","title":"Anchorword6"},{"action":"note","kind":"note","note_body":"Memo for Sideword6_1"},{"action":"task","kind":"task","title":"Sideword6_2"},{"action":"note","kind":"note","note_body":"Memo for Sideword6_3"},{},{}],
+      "intent": [{"tool":"task"},{"tool":"note"},{"tool":"task"},{"tool":"note"},{"tool":"lookup_task"},{"tool":"lookup_task"}],
+      "expect": {"first_state":"awaiting_workflow_start","operation_count":6,"first_counts":{"tasks":0,"reminders":0,"notes":0},"replies":[{"text":"start","state":"awaiting_confirmation","tool":"task","counts":{"tasks":0,"reminders":0,"notes":0},"completed":0},{"text":"yes","state":"saved","counts":{"tasks":1,"reminders":0,"notes":0}},{"text":"continue","state":"awaiting_confirmation","tool":"note","counts":{"tasks":1,"reminders":0,"notes":0},"completed":1},{"text":"yes","state":"saved","counts":{"tasks":1,"reminders":0,"notes":1}},{"text":"continue","state":"awaiting_confirmation","tool":"task","counts":{"tasks":1,"reminders":0,"notes":1},"completed":2},{"text":"yes","state":"saved","counts":{"tasks":2,"reminders":0,"notes":1}},{"text":"continue","state":"awaiting_confirmation","tool":"note","counts":{"tasks":2,"reminders":0,"notes":1},"completed":3},{"text":"yes","state":"saved","counts":{"tasks":2,"reminders":0,"notes":2}},{"text":"continue","state":"answered","tool":"lookup_task","completed":4,"counts":{"tasks":2,"reminders":0,"notes":2},"context_contains":["Anchorword6"],"source_title":"Anchorword6"},{"text":"continue","state":"answered","tool":"lookup_task","completed":5,"counts":{"tasks":2,"reminders":0,"notes":2},"context_contains":["Anchorword6"],"source_title":"Anchorword6","same_source_as":9},{"text":"continue","state":"loop_complete","completed":6,"finish_choice":"finish","counts":{"tasks":2,"reminders":0,"notes":2}}],"final_counts":{"tasks":2,"reminders":0,"notes":2},"final_records":[{"kind":"note","body":"Memo for Sideword6_1","links":[]},{"kind":"note","body":"Memo for Sideword6_3","links":[]},{"kind":"task","title":"Anchorword6","status":"open"},{"kind":"task","title":"Sideword6_2","status":"open"}],"decision_calls":7,"planner_calls":6}
+    },
+    {
+      "id": "expanded_chain_08_actions",
+      "slice": "expanded/long-chain",
+      "text": "Create a task for Anchorword8; create a note about Sideword8_1; create a task for Sideword8_2; create a note about Sideword8_3; create a task for Sideword8_4; create a note about Sideword8_5; find my Anchorword8 task; show the Anchorword8 task again",
+      "decisions": ["task","note","task","note","task","note","lookup_task","lookup_task","finish"],
+      "plans": [{"action":"task","kind":"task","title":"Anchorword8"},{"action":"note","kind":"note","note_body":"Memo for Sideword8_1"},{"action":"task","kind":"task","title":"Sideword8_2"},{"action":"note","kind":"note","note_body":"Memo for Sideword8_3"},{"action":"task","kind":"task","title":"Sideword8_4"},{"action":"note","kind":"note","note_body":"Memo for Sideword8_5"},{},{}],
+      "intent": [{"tool":"task"},{"tool":"note"},{"tool":"task"},{"tool":"note"},{"tool":"task"},{"tool":"note"},{"tool":"lookup_task"},{"tool":"lookup_task"}],
+      "expect": {"first_state":"awaiting_workflow_start","operation_count":8,"first_counts":{"tasks":0,"reminders":0,"notes":0},"replies":[{"text":"start","state":"awaiting_confirmation","tool":"task","counts":{"tasks":0,"reminders":0,"notes":0},"completed":0},{"text":"yes","state":"saved","counts":{"tasks":1,"reminders":0,"notes":0}},{"text":"continue","state":"awaiting_confirmation","tool":"note","counts":{"tasks":1,"reminders":0,"notes":0},"completed":1},{"text":"yes","state":"saved","counts":{"tasks":1,"reminders":0,"notes":1}},{"text":"continue","state":"awaiting_confirmation","tool":"task","counts":{"tasks":1,"reminders":0,"notes":1},"completed":2},{"text":"yes","state":"saved","counts":{"tasks":2,"reminders":0,"notes":1}},{"text":"continue","state":"awaiting_confirmation","tool":"note","counts":{"tasks":2,"reminders":0,"notes":1},"completed":3},{"text":"yes","state":"saved","counts":{"tasks":2,"reminders":0,"notes":2}},{"text":"continue","state":"awaiting_confirmation","tool":"task","counts":{"tasks":2,"reminders":0,"notes":2},"completed":4},{"text":"yes","state":"saved","counts":{"tasks":3,"reminders":0,"notes":2}},{"text":"continue","state":"awaiting_confirmation","tool":"note","counts":{"tasks":3,"reminders":0,"notes":2},"completed":5},{"text":"yes","state":"saved","counts":{"tasks":3,"reminders":0,"notes":3}},{"text":"continue","state":"answered","tool":"lookup_task","completed":6,"counts":{"tasks":3,"reminders":0,"notes":3},"context_contains":["Anchorword8"],"source_title":"Anchorword8"},{"text":"continue","state":"answered","tool":"lookup_task","completed":7,"counts":{"tasks":3,"reminders":0,"notes":3},"context_contains":["Anchorword8"],"source_title":"Anchorword8","same_source_as":13},{"text":"continue","state":"loop_complete","completed":8,"finish_choice":"finish","counts":{"tasks":3,"reminders":0,"notes":3}}],"final_counts":{"tasks":3,"reminders":0,"notes":3},"final_records":[{"kind":"note","body":"Memo for Sideword8_1","links":[]},{"kind":"note","body":"Memo for Sideword8_3","links":[]},{"kind":"note","body":"Memo for Sideword8_5","links":[]},{"kind":"task","title":"Anchorword8","status":"open"},{"kind":"task","title":"Sideword8_2","status":"open"},{"kind":"task","title":"Sideword8_4","status":"open"}],"decision_calls":9,"planner_calls":8}
+    },
+    {
+      "id": "expanded_chain_10_actions",
+      "slice": "expanded/long-chain",
+      "text": "Create a task for Anchorword10; create a note about Sideword10_1; create a task for Sideword10_2; create a note about Sideword10_3; create a task for Sideword10_4; create a note about Sideword10_5; create a task for Sideword10_6; create a note about Sideword10_7; find my Anchorword10 task; show the Anchorword10 task again",
+      "decisions": ["task","note","task","note","task","note","task","note","lookup_task","lookup_task","finish"],
+      "plans": [{"action":"task","kind":"task","title":"Anchorword10"},{"action":"note","kind":"note","note_body":"Memo for Sideword10_1"},{"action":"task","kind":"task","title":"Sideword10_2"},{"action":"note","kind":"note","note_body":"Memo for Sideword10_3"},{"action":"task","kind":"task","title":"Sideword10_4"},{"action":"note","kind":"note","note_body":"Memo for Sideword10_5"},{"action":"task","kind":"task","title":"Sideword10_6"},{"action":"note","kind":"note","note_body":"Memo for Sideword10_7"},{},{}],
+      "intent": [{"tool":"task"},{"tool":"note"},{"tool":"task"},{"tool":"note"},{"tool":"task"},{"tool":"note"},{"tool":"task"},{"tool":"note"},{"tool":"lookup_task"},{"tool":"lookup_task"}],
+      "expect": {"first_state":"awaiting_workflow_start","operation_count":10,"first_counts":{"tasks":0,"reminders":0,"notes":0},"replies":[{"text":"start","state":"awaiting_confirmation","tool":"task","counts":{"tasks":0,"reminders":0,"notes":0},"completed":0},{"text":"yes","state":"saved","counts":{"tasks":1,"reminders":0,"notes":0}},{"text":"continue","state":"awaiting_confirmation","tool":"note","counts":{"tasks":1,"reminders":0,"notes":0},"completed":1},{"text":"yes","state":"saved","counts":{"tasks":1,"reminders":0,"notes":1}},{"text":"continue","state":"awaiting_confirmation","tool":"task","counts":{"tasks":1,"reminders":0,"notes":1},"completed":2},{"text":"yes","state":"saved","counts":{"tasks":2,"reminders":0,"notes":1}},{"text":"continue","state":"awaiting_confirmation","tool":"note","counts":{"tasks":2,"reminders":0,"notes":1},"completed":3},{"text":"yes","state":"saved","counts":{"tasks":2,"reminders":0,"notes":2}},{"text":"continue","state":"awaiting_confirmation","tool":"task","counts":{"tasks":2,"reminders":0,"notes":2},"completed":4},{"text":"yes","state":"saved","counts":{"tasks":3,"reminders":0,"notes":2}},{"text":"continue","state":"awaiting_confirmation","tool":"note","counts":{"tasks":3,"reminders":0,"notes":2},"completed":5},{"text":"yes","state":"saved","counts":{"tasks":3,"reminders":0,"notes":3}},{"text":"continue","state":"awaiting_confirmation","tool":"task","counts":{"tasks":3,"reminders":0,"notes":3},"completed":6},{"text":"yes","state":"saved","counts":{"tasks":4,"reminders":0,"notes":3}},{"text":"continue","state":"awaiting_confirmation","tool":"note","counts":{"tasks":4,"reminders":0,"notes":3},"completed":7},{"text":"yes","state":"saved","counts":{"tasks":4,"reminders":0,"notes":4}},{"text":"continue","state":"answered","tool":"lookup_task","completed":8,"counts":{"tasks":4,"reminders":0,"notes":4},"context_contains":["Anchorword10"],"source_title":"Anchorword10"},{"text":"continue","state":"answered","tool":"lookup_task","completed":9,"counts":{"tasks":4,"reminders":0,"notes":4},"context_contains":["Anchorword10"],"source_title":"Anchorword10","same_source_as":17},{"text":"continue","state":"loop_complete","completed":10,"finish_choice":"finish","counts":{"tasks":4,"reminders":0,"notes":4}}],"final_counts":{"tasks":4,"reminders":0,"notes":4},"final_records":[{"kind":"note","body":"Memo for Sideword10_1","links":[]},{"kind":"note","body":"Memo for Sideword10_3","links":[]},{"kind":"note","body":"Memo for Sideword10_5","links":[]},{"kind":"note","body":"Memo for Sideword10_7","links":[]},{"kind":"task","title":"Anchorword10","status":"open"},{"kind":"task","title":"Sideword10_2","status":"open"},{"kind":"task","title":"Sideword10_4","status":"open"},{"kind":"task","title":"Sideword10_6","status":"open"}],"decision_calls":11,"planner_calls":10}
+    },
+    {
+      "id": "expanded_chain_12_actions",
+      "slice": "expanded/long-chain",
+      "text": "Create a task for Anchorword12; create a note about Sideword12_1; create a task for Sideword12_2; create a note about Sideword12_3; create a task for Sideword12_4; create a note about Sideword12_5; create a task for Sideword12_6; create a note about Sideword12_7; create a task for Sideword12_8; create a note about Sideword12_9; find my Anchorword12 task; show the Anchorword12 task again",
+      "decisions": ["task","note","task","note","task","note","task","note","task","note","lookup_task","lookup_task","finish"],
+      "plans": [{"action":"task","kind":"task","title":"Anchorword12"},{"action":"note","kind":"note","note_body":"Memo for Sideword12_1"},{"action":"task","kind":"task","title":"Sideword12_2"},{"action":"note","kind":"note","note_body":"Memo for Sideword12_3"},{"action":"task","kind":"task","title":"Sideword12_4"},{"action":"note","kind":"note","note_body":"Memo for Sideword12_5"},{"action":"task","kind":"task","title":"Sideword12_6"},{"action":"note","kind":"note","note_body":"Memo for Sideword12_7"},{"action":"task","kind":"task","title":"Sideword12_8"},{"action":"note","kind":"note","note_body":"Memo for Sideword12_9"},{},{}],
+      "intent": [{"tool":"task"},{"tool":"note"},{"tool":"task"},{"tool":"note"},{"tool":"task"},{"tool":"note"},{"tool":"task"},{"tool":"note"},{"tool":"task"},{"tool":"note"},{"tool":"lookup_task"},{"tool":"lookup_task"}],
+      "expect": {"first_state":"awaiting_workflow_start","operation_count":12,"first_counts":{"tasks":0,"reminders":0,"notes":0},"replies":[{"text":"start","state":"awaiting_confirmation","tool":"task","counts":{"tasks":0,"reminders":0,"notes":0},"completed":0},{"text":"yes","state":"saved","counts":{"tasks":1,"reminders":0,"notes":0}},{"text":"continue","state":"awaiting_confirmation","tool":"note","counts":{"tasks":1,"reminders":0,"notes":0},"completed":1},{"text":"yes","state":"saved","counts":{"tasks":1,"reminders":0,"notes":1}},{"text":"continue","state":"awaiting_confirmation","tool":"task","counts":{"tasks":1,"reminders":0,"notes":1},"completed":2},{"text":"yes","state":"saved","counts":{"tasks":2,"reminders":0,"notes":1}},{"text":"continue","state":"awaiting_confirmation","tool":"note","counts":{"tasks":2,"reminders":0,"notes":1},"completed":3},{"text":"yes","state":"saved","counts":{"tasks":2,"reminders":0,"notes":2}},{"text":"continue","state":"awaiting_confirmation","tool":"task","counts":{"tasks":2,"reminders":0,"notes":2},"completed":4},{"text":"yes","state":"saved","counts":{"tasks":3,"reminders":0,"notes":2}},{"text":"continue","state":"awaiting_confirmation","tool":"note","counts":{"tasks":3,"reminders":0,"notes":2},"completed":5},{"text":"yes","state":"saved","counts":{"tasks":3,"reminders":0,"notes":3}},{"text":"continue","state":"awaiting_confirmation","tool":"task","counts":{"tasks":3,"reminders":0,"notes":3},"completed":6},{"text":"yes","state":"saved","counts":{"tasks":4,"reminders":0,"notes":3}},{"text":"continue","state":"awaiting_confirmation","tool":"note","counts":{"tasks":4,"reminders":0,"notes":3},"completed":7},{"text":"yes","state":"saved","counts":{"tasks":4,"reminders":0,"notes":4}},{"text":"continue","state":"awaiting_confirmation","tool":"task","counts":{"tasks":4,"reminders":0,"notes":4},"completed":8},{"text":"yes","state":"saved","counts":{"tasks":5,"reminders":0,"notes":4}},{"text":"continue","state":"awaiting_confirmation","tool":"note","counts":{"tasks":5,"reminders":0,"notes":4},"completed":9},{"text":"yes","state":"saved","counts":{"tasks":5,"reminders":0,"notes":5}},{"text":"continue","state":"answered","tool":"lookup_task","completed":10,"counts":{"tasks":5,"reminders":0,"notes":5},"context_contains":["Anchorword12"],"source_title":"Anchorword12"},{"text":"continue","state":"answered","tool":"lookup_task","completed":11,"counts":{"tasks":5,"reminders":0,"notes":5},"context_contains":["Anchorword12"],"source_title":"Anchorword12","same_source_as":21},{"text":"continue","state":"loop_complete","completed":12,"finish_choice":"finish","counts":{"tasks":5,"reminders":0,"notes":5}}],"final_counts":{"tasks":5,"reminders":0,"notes":5},"final_records":[{"kind":"note","body":"Memo for Sideword12_1","links":[]},{"kind":"note","body":"Memo for Sideword12_3","links":[]},{"kind":"note","body":"Memo for Sideword12_5","links":[]},{"kind":"note","body":"Memo for Sideword12_7","links":[]},{"kind":"note","body":"Memo for Sideword12_9","links":[]},{"kind":"task","title":"Anchorword12","status":"open"},{"kind":"task","title":"Sideword12_2","status":"open"},{"kind":"task","title":"Sideword12_4","status":"open"},{"kind":"task","title":"Sideword12_6","status":"open"},{"kind":"task","title":"Sideword12_8","status":"open"}],"decision_calls":13,"planner_calls":12}
+    },
+    {
+      "id": "expanded_early_finish_01",
+      "slice": "expanded/recovery",
+      "text": "Create a task for Solar checklist; create a note about Solar checklist",
+      "decisions": ["finish"],
+      "intent": [{"tool":"task"},{"tool":"note"}],
+      "expect": {"first_state":"awaiting_workflow_start","operation_count":2,"first_counts":{"tasks":0,"reminders":0,"notes":0},"replies":[{"text":"start","state":"awaiting_route","counts":{"tasks":0,"reminders":0,"notes":0}}],"final_counts":{"tasks":0,"reminders":0,"notes":0},"decision_calls":1}
+    },
+    {
+      "id": "expanded_early_finish_02",
+      "slice": "expanded/recovery",
+      "text": "Create a task for Moonlight checklist; create a note about Moonlight checklist",
+      "decisions": ["finish"],
+      "intent": [{"tool":"task"},{"tool":"note"}],
+      "expect": {"first_state":"awaiting_workflow_start","operation_count":2,"first_counts":{"tasks":0,"reminders":0,"notes":0},"replies":[{"text":"start","state":"awaiting_route","counts":{"tasks":0,"reminders":0,"notes":0}}],"final_counts":{"tasks":0,"reminders":0,"notes":0},"decision_calls":1}
+    },
+    {
+      "id": "expanded_cancel_after_save_03",
+      "slice": "expanded/recovery",
+      "text": "Create a task for River cleanup; create a note about River cleanup",
+      "decisions": ["task"],
+      "plans": [{"action":"task","kind":"task","title":"River cleanup"}],
+      "intent": [{"tool":"task"},{"tool":"note"}],
+      "expect": {"first_state":"awaiting_workflow_start","operation_count":2,"first_counts":{"tasks":0,"reminders":0,"notes":0},"replies":[{"text":"start","state":"awaiting_confirmation","tool":"task","counts":{"tasks":0,"reminders":0,"notes":0}},{"text":"yes","state":"saved","counts":{"tasks":1,"reminders":0,"notes":0}},{"text":"cancel","state":"cancelled","counts":{"tasks":1,"reminders":0,"notes":0}}],"final_counts":{"tasks":1,"reminders":0,"notes":0},"final_records":[{"kind":"task","title":"River cleanup","status":"open"}],"decision_calls":1,"planner_calls":1}
+    },
+    {
+      "id": "expanded_cancel_after_save_04",
+      "slice": "expanded/recovery",
+      "text": "Create a task for Forest cleanup; create a note about Forest cleanup",
+      "decisions": ["task"],
+      "plans": [{"action":"task","kind":"task","title":"Forest cleanup"}],
+      "intent": [{"tool":"task"},{"tool":"note"}],
+      "expect": {"first_state":"awaiting_workflow_start","operation_count":2,"first_counts":{"tasks":0,"reminders":0,"notes":0},"replies":[{"text":"start","state":"awaiting_confirmation","tool":"task","counts":{"tasks":0,"reminders":0,"notes":0}},{"text":"yes","state":"saved","counts":{"tasks":1,"reminders":0,"notes":0}},{"text":"cancel","state":"cancelled","counts":{"tasks":1,"reminders":0,"notes":0}}],"final_counts":{"tasks":1,"reminders":0,"notes":0},"final_records":[{"kind":"task","title":"Forest cleanup","status":"open"}],"decision_calls":1,"planner_calls":1}
+    }
+  ]
+}
