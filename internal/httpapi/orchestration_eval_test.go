@@ -99,7 +99,7 @@ func TestLiveJevOrderedWorkflow(t *testing.T) {
 		t.Fatal(err)
 	}
 	mux := http.NewServeMux()
-	routingRoutesWithService(mux, s, routingService{jev: routing.Jev{APIKey: key}, configured: true, secret: "live-workflow"})
+	routingRoutesWithService(mux, s, routingService{jev: routing.Jev{APIKey: key}, free: unavailablePlanner{}, configured: true, secret: "live-workflow"})
 	send := batchTestSend(t, mux)
 	code, c := send("/api/v1/conversations/routing", map[string]any{"provider": "jev", "version": "1", "request_id": "live-ordered-read", "text": "Find my tasks; find my reminders", "timezone": "UTC"})
 	if code != 201 || c["state"] != "awaiting_workflow_start" {
@@ -150,7 +150,7 @@ func TestLiveJevConversationGaps(t *testing.T) {
 		t.Fatal(err)
 	}
 	mux := http.NewServeMux()
-	routingRoutesWithService(mux, s, routingService{jev: routing.Jev{APIKey: key}, configured: true, secret: "live-gaps"})
+	routingRoutesWithService(mux, s, routingService{jev: routing.Jev{APIKey: key}, free: unavailablePlanner{}, configured: true, secret: "live-gaps"})
 	send := batchTestSend(t, mux)
 	reply := func(c map[string]any, value string) map[string]any {
 		t.Helper()
@@ -191,5 +191,57 @@ func TestLiveJevConversationGaps(t *testing.T) {
 	state, err := s.ReminderState(t.Context(), r.ID)
 	if err != nil || state.Reminder.Status != "scheduled" || len(state.Deliveries) != 2 {
 		t.Fatal(state, err)
+	}
+}
+
+// Three queries make at most six real Jev choices. The target record ID must
+// survive two short follow-ups despite a second task in the store.
+func TestLiveJevRepeatedTaskReferences(t *testing.T) {
+	if os.Getenv("ATLAS_LIVE_ORCHESTRATION") != "1" {
+		t.Skip("set ATLAS_LIVE_ORCHESTRATION=1 for six live Jev decisions")
+	}
+	key := os.Getenv("OPENROUTER_API_KEY")
+	if key == "" {
+		t.Fatal("OPENROUTER_API_KEY is required")
+	}
+	s, err := store.Open(filepath.Join(t.TempDir(), "db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	target, err := s.Create(t.Context(), "Asterion audit")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Create(t.Context(), "Marble sprint"); err != nil {
+		t.Fatal(err)
+	}
+	mux := http.NewServeMux()
+	routingRoutesWithService(mux, s, routingService{jev: routing.Jev{APIKey: key}, free: unavailablePlanner{}, configured: true, secret: "live-reference"})
+	send := batchTestSend(t, mux)
+	code, c := send("/api/v1/conversations/routing", map[string]any{"provider": "jev", "version": "1", "request_id": "live-reference", "text": "Find my Asterion audit task", "timezone": "UTC"})
+	if code != 201 || c["state"] != "answered" {
+		t.Fatalf("initial query: HTTP %d state=%v", code, c["state"])
+	}
+	path := "/api/v1/conversations/routing/" + c["id"].(string) + "/reply"
+	wantURL := "/#tasks/" + target.ID
+	checkSource := func(label string) {
+		t.Helper()
+		answer, ok := c["answer"].(map[string]any)
+		if !ok {
+			t.Fatalf("%s: missing answer", label)
+		}
+		sources, ok := answer["sources"].([]any)
+		if !ok || len(sources) != 1 || sources[0].(map[string]any)["url"] != wantURL {
+			t.Fatalf("%s: source=%v, want %s", label, sources, wantURL)
+		}
+	}
+	checkSource("initial query")
+	for _, query := range []string{"When is it?", "Find it"} {
+		code, c = send(path, map[string]any{"version": c["version"], "text": query})
+		if code != 200 || c["state"] != "answered" {
+			t.Fatalf("%q: HTTP %d state=%v", query, code, c["state"])
+		}
+		checkSource(query)
 	}
 }

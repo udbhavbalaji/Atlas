@@ -58,6 +58,9 @@ type State struct {
 	Text               string                   `json:"text"`
 	Timezone           string                   `json:"timezone"`
 	ReferenceAt        string                   `json:"reference_at"`
+	OriginalRequest    string                   `json:"original_request,omitempty"`
+	ActionLedger       []string                 `json:"action_ledger,omitempty"`
+	PendingActions     []string                 `json:"pending_actions,omitempty"`
 	SelectedTool       string                   `json:"selected_tool,omitempty"`
 	RecentConversation string                   `json:"recent_conversation,omitempty"`
 	RecentRecordID     string                   `json:"recent_record_id,omitempty"`

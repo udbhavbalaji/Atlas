@@ -24,7 +24,7 @@ import (
 // implement them. The small adapter below observes the current conversation
 // envelope; future orchestration can keep the corpus and replace that adapter.
 //
-//go:embed evaldata/orchestration_v1.json
+//go:embed evaldata/orchestration_v1.json evaldata/orchestration_v1_expanded.json
 var orchestrationEvalData embed.FS
 
 type OrchestrationEvalSuite struct {
@@ -40,6 +40,7 @@ type OrchestrationEvalCase struct {
 	Seed      []OrchestrationEvalSeed   `json:"seed,omitempty"`
 	Decisions []string                  `json:"decisions,omitempty"`
 	Plan      routing.ActionPlan        `json:"plan,omitempty"`
+	Plans     []routing.ActionPlan      `json:"plans,omitempty"`
 	PlanError bool                      `json:"plan_error,omitempty"`
 	Intent    []OrchestrationEvalIntent `json:"intent"`
 	Expect    OrchestrationEvalExpect   `json:"expect"`
@@ -57,10 +58,18 @@ type OrchestrationEvalIntent struct {
 }
 
 type OrchestrationEvalReply struct {
-	Text  string `json:"text,omitempty"`
-	Field string `json:"field,omitempty"`
-	Value string `json:"value,omitempty"`
-	State string `json:"state"`
+	Text            string                   `json:"text,omitempty"`
+	Field           string                   `json:"field,omitempty"`
+	Value           string                   `json:"value,omitempty"`
+	State           string                   `json:"state"`
+	Tool            string                   `json:"tool,omitempty"`
+	Counts          *OrchestrationEvalCounts `json:"counts,omitempty"`
+	Completed       *int                     `json:"completed,omitempty"`
+	FinishChoice    string                   `json:"finish_choice,omitempty"`
+	ContextContains []string                 `json:"context_contains,omitempty"`
+	SourceTitle     string                   `json:"source_title,omitempty"`
+	SameSourceAs    *int                     `json:"same_source_as,omitempty"`
+	AnswerContains  []string                 `json:"answer_contains,omitempty"`
 }
 
 type OrchestrationEvalCounts struct {
@@ -71,16 +80,19 @@ type OrchestrationEvalCounts struct {
 }
 
 type OrchestrationEvalExpect struct {
-	FirstState      string                    `json:"first_state"`
-	FirstTool       string                    `json:"first_tool,omitempty"`
-	FirstQuestion   string                    `json:"first_question,omitempty"`
-	OperationCount  int                       `json:"operation_count,omitempty"`
-	FirstCounts     OrchestrationEvalCounts   `json:"first_counts"`
-	Replies         []OrchestrationEvalReply  `json:"replies,omitempty"`
-	FinalCounts     OrchestrationEvalCounts   `json:"final_counts"`
-	FinalRecords    []OrchestrationEvalRecord `json:"final_records,omitempty"`
-	ContextContains []string                  `json:"context_contains,omitempty"`
-	PromptContains  []string                  `json:"prompt_contains,omitempty"`
+	FirstState       string                    `json:"first_state"`
+	FirstTool        string                    `json:"first_tool,omitempty"`
+	FirstQuestion    string                    `json:"first_question,omitempty"`
+	OperationCount   int                       `json:"operation_count,omitempty"`
+	FirstCounts      OrchestrationEvalCounts   `json:"first_counts"`
+	Replies          []OrchestrationEvalReply  `json:"replies,omitempty"`
+	FinalCounts      OrchestrationEvalCounts   `json:"final_counts"`
+	FinalRecords     []OrchestrationEvalRecord `json:"final_records,omitempty"`
+	ContextContains  []string                  `json:"context_contains,omitempty"`
+	PromptContains   []string                  `json:"prompt_contains,omitempty"`
+	FirstSourceTitle string                    `json:"first_source_title,omitempty"`
+	DecisionCalls    int                       `json:"decision_calls,omitempty"`
+	PlannerCalls     int                       `json:"planner_calls,omitempty"`
 }
 
 type OrchestrationEvalRecord struct {
@@ -108,6 +120,11 @@ type OrchestrationEvalObservation struct {
 	Records        []OrchestrationEvalRecord `json:"records"`
 	ContextTitles  []string                  `json:"context_titles,omitempty"`
 	Prompt         string                    `json:"prompt,omitempty"`
+	SourceTitles   []string                  `json:"source_titles,omitempty"`
+	SourceIDs      []string                  `json:"source_ids,omitempty"`
+	AnswerText     string                    `json:"answer_text,omitempty"`
+	Completed      int                       `json:"completed,omitempty"`
+	FinishChoice   string                    `json:"finish_choice,omitempty"`
 }
 
 type OrchestrationEvalCaseResult struct {
@@ -151,16 +168,20 @@ type OrchestrationEvalSlice struct {
 }
 
 func LoadOrchestrationEvalSuite() (OrchestrationEvalSuite, error) {
-	data, err := orchestrationEvalData.ReadFile("evaldata/orchestration_v1.json")
-	if err != nil {
-		return OrchestrationEvalSuite{}, err
-	}
-	var suite OrchestrationEvalSuite
-	if err := json.Unmarshal(data, &suite); err != nil {
-		return OrchestrationEvalSuite{}, err
-	}
-	if suite.Version != 1 || len(suite.Cases) == 0 {
-		return OrchestrationEvalSuite{}, errors.New("unsupported or empty orchestration eval suite")
+	suite := OrchestrationEvalSuite{Version: 1}
+	for _, name := range []string{"evaldata/orchestration_v1.json", "evaldata/orchestration_v1_expanded.json"} {
+		data, err := orchestrationEvalData.ReadFile(name)
+		if err != nil {
+			return OrchestrationEvalSuite{}, err
+		}
+		var part OrchestrationEvalSuite
+		if err := json.Unmarshal(data, &part); err != nil {
+			return OrchestrationEvalSuite{}, err
+		}
+		if part.Version != suite.Version || len(part.Cases) == 0 {
+			return OrchestrationEvalSuite{}, errors.New("unsupported or empty orchestration eval suite")
+		}
+		suite.Cases = append(suite.Cases, part.Cases...)
 	}
 	seen := map[string]bool{}
 	for _, c := range suite.Cases {
@@ -241,6 +262,7 @@ func (s *evalDecisionScript) Evaluate(ctx context.Context, state routing.State, 
 
 type evalPlannerScript struct {
 	plan  routing.ActionPlan
+	plans []routing.ActionPlan
 	fail  bool
 	calls int
 }
@@ -249,6 +271,12 @@ func (s *evalPlannerScript) Plan(context.Context, routing.State) (routing.PlanRe
 	s.calls++
 	if s.fail {
 		return routing.PlanResult{}, routing.ErrContract
+	}
+	if len(s.plans) > 0 {
+		if s.calls > len(s.plans) {
+			return routing.PlanResult{}, fmt.Errorf("unexpected extractor call %d", s.calls)
+		}
+		return routing.PlanResult{Plan: s.plans[s.calls-1], Model: "scripted-extractor"}, nil
 	}
 	return routing.PlanResult{Plan: s.plan, Model: "scripted-extractor"}, nil
 }
@@ -287,7 +315,7 @@ func runOfflineOrchestrationCase(ctx context.Context, c OrchestrationEvalCase) (
 		}
 	}
 	decisions := &evalDecisionScript{choices: c.Decisions}
-	planner := &evalPlannerScript{plan: c.Plan, fail: c.PlanError}
+	planner := &evalPlannerScript{plan: c.Plan, plans: c.Plans, fail: c.PlanError}
 	mux := http.NewServeMux()
 	routingRoutesWithService(mux, s, routingService{jev: decisions, free: planner, configured: true, secret: "offline-eval"})
 	timezone := c.Timezone
@@ -322,6 +350,9 @@ func runOfflineOrchestrationCase(ctx context.Context, c OrchestrationEvalCase) (
 	for _, phrase := range c.Expect.PromptContains {
 		result.check("prompt contains "+phrase, true, strings.Contains(first.Prompt, phrase))
 	}
+	if c.Expect.FirstSourceTitle != "" {
+		result.check("first answer source", true, slices.Contains(first.SourceTitles, c.Expect.FirstSourceTitle))
+	}
 	for index, reply := range c.Expect.Replies {
 		id, _ := body["id"].(string)
 		request := map[string]any{"version": body["version"]}
@@ -342,6 +373,32 @@ func runOfflineOrchestrationCase(ctx context.Context, c OrchestrationEvalCase) (
 		}
 		result.Stages = append(result.Stages, observed)
 		result.check(fmt.Sprintf("reply %d state", index+1), reply.State, observed.State)
+		if reply.Tool != "" {
+			result.check(fmt.Sprintf("reply %d tool", index+1), reply.Tool, observed.Tool)
+		}
+		if reply.Counts != nil {
+			result.check(fmt.Sprintf("reply %d counts", index+1), *reply.Counts, observed.Counts)
+		}
+		if reply.Completed != nil {
+			result.check(fmt.Sprintf("reply %d completed", index+1), *reply.Completed, observed.Completed)
+		}
+		if reply.FinishChoice != "" {
+			result.check(fmt.Sprintf("reply %d finish", index+1), reply.FinishChoice, observed.FinishChoice)
+		}
+		for _, title := range reply.ContextContains {
+			result.check(fmt.Sprintf("reply %d context %s", index+1, title), true, slices.Contains(observed.ContextTitles, title))
+		}
+		if reply.SourceTitle != "" {
+			result.check(fmt.Sprintf("reply %d source title", index+1), true, slices.Contains(observed.SourceTitles, reply.SourceTitle))
+		}
+		if reply.SameSourceAs != nil {
+			prior := *reply.SameSourceAs
+			same := prior >= 0 && prior < len(result.Stages)-1 && len(observed.SourceIDs) == 1 && len(result.Stages[prior].SourceIDs) == 1 && observed.SourceIDs[0] != "" && observed.SourceIDs[0] == result.Stages[prior].SourceIDs[0]
+			result.check(fmt.Sprintf("reply %d same source as stage %d", index+1, prior), true, same)
+		}
+		for _, phrase := range reply.AnswerContains {
+			result.check(fmt.Sprintf("reply %d answer contains %s", index+1, phrase), true, strings.Contains(observed.AnswerText, phrase))
+		}
 	}
 	if len(result.Stages) > 0 {
 		last := result.Stages[len(result.Stages)-1]
@@ -352,8 +409,16 @@ func runOfflineOrchestrationCase(ctx context.Context, c OrchestrationEvalCase) (
 	}
 	result.DecisionCalls, result.PlannerCalls = decisions.calls, planner.calls
 	result.DecisionChoices = append([]string(nil), c.Decisions[:decisions.calls]...)
-	result.check("scripted decision budget", true, decisions.calls <= 3)
-	result.check("scripted extraction budget", true, planner.calls <= 1)
+	decisionBudget := max(3, len(c.Intent)+1, c.Expect.DecisionCalls)
+	extractionBudget := max(1, len(c.Intent), c.Expect.PlannerCalls)
+	result.check("scripted decision budget", true, decisions.calls <= decisionBudget)
+	result.check("scripted extraction budget", true, planner.calls <= extractionBudget)
+	if c.Expect.DecisionCalls > 0 {
+		result.check("decision calls", c.Expect.DecisionCalls, decisions.calls)
+	}
+	if c.Expect.PlannerCalls > 0 {
+		result.check("planner calls", c.Expect.PlannerCalls, planner.calls)
+	}
 	return
 }
 
@@ -400,11 +465,16 @@ func evalObserve(ctx context.Context, s *store.Store, body map[string]any) (Orch
 	if q, ok := body["question"].(map[string]any); ok {
 		question, _ = q["field"].(string)
 	}
-	operationCount := 0
+	operationCount, completed := 0, 0
+	finishChoice := ""
 	if workflow, ok := body["workflow"].(map[string]any); ok {
 		if steps, ok := workflow["steps"].([]any); ok {
 			operationCount = len(steps)
 		}
+		if outcomes, ok := workflow["completed"].([]any); ok {
+			completed = len(outcomes)
+		}
+		finishChoice, _ = workflow["finish_choice"].(string)
 	} else if tool != "" {
 		operationCount = 1
 	}
@@ -449,7 +519,24 @@ func evalObserve(ctx context.Context, s *store.Store, body map[string]any) (Orch
 		return records[i].Body < records[j].Body
 	})
 	prompt, _ := body["prompt"].(string)
-	return OrchestrationEvalObservation{State: state, Tool: tool, Question: question, OperationCount: operationCount, Counts: counts, Records: records, ContextTitles: contextTitles, Prompt: prompt}, nil
+	sourceTitles, sourceIDs := []string{}, []string{}
+	answerText := ""
+	if answer, ok := body["answer"].(map[string]any); ok {
+		answerText, _ = answer["text"].(string)
+		if sources, ok := answer["sources"].([]any); ok {
+			for _, value := range sources {
+				source, ok := value.(map[string]any)
+				if !ok {
+					continue
+				}
+				title, _ := source["title"].(string)
+				url, _ := source["url"].(string)
+				sourceTitles = append(sourceTitles, title)
+				sourceIDs = append(sourceIDs, strings.TrimPrefix(url, "/#"))
+			}
+		}
+	}
+	return OrchestrationEvalObservation{State: state, Tool: tool, Question: question, OperationCount: operationCount, Counts: counts, Records: records, ContextTitles: contextTitles, Prompt: prompt, SourceTitles: sourceTitles, SourceIDs: sourceIDs, AnswerText: answerText, Completed: completed, FinishChoice: finishChoice}, nil
 }
 
 func evalNormalizeTime(value string) string {

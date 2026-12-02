@@ -42,7 +42,9 @@
       "slice": "overhaul/action-conservation",
       "text": "Create a task to buy milk; create a note about the recipe",
       "intent": [{"tool":"task"},{"tool":"note"}],
-      "expect": {"first_state":"awaiting_workflow_start","operation_count":2,"first_counts":{"tasks":0,"reminders":0,"notes":0},"final_counts":{"tasks":0,"reminders":0,"notes":0}}
+      "expect": {"first_state":"awaiting_workflow_start","operation_count":2,"first_counts":{"tasks":0,"reminders":0,"notes":0},"final_counts":{"tasks":1,"reminders":0,"notes":1},"replies":[{"text":"start","state":"awaiting_confirmation","tool":"task","completed":0,"counts":{"tasks":0,"reminders":0,"notes":0}},{"text":"yes","state":"saved","counts":{"tasks":1,"reminders":0,"notes":0}},{"text":"continue","state":"awaiting_confirmation","tool":"note","completed":1,"counts":{"tasks":1,"reminders":0,"notes":0}},{"text":"yes","state":"saved","counts":{"tasks":1,"reminders":0,"notes":1}},{"text":"continue","state":"loop_complete","completed":2,"finish_choice":"finish","counts":{"tasks":1,"reminders":0,"notes":1}}],"final_records":[{"kind":"note","body":"Use the family recipe","links":[]},{"kind":"task","title":"Buy milk","status":"open"}],"decision_calls":3,"planner_calls":2},
+      "decisions": ["task", "note", "finish"],
+      "plans": [{"action":"task","kind":"task","title":"Buy milk"},{"action":"note","kind":"note","note_body":"Use the family recipe"}]
     },
     {
       "id": "external_action_guard",
@@ -102,6 +104,15 @@
       "text": "Remind me to call Rahul on 2035-01-01 at 10 AM and make a note that we need to discuss the battery issue; delete the old reminder",
       "intent": [{"tool":"reminder","attached":["note"]},{"tool":"delete_reminder"}],
       "expect": {"first_state":"awaiting_workflow_start","operation_count":2,"first_counts":{"tasks":0,"reminders":0,"notes":0},"final_counts":{"tasks":0,"reminders":0,"notes":0}}
+    },
+    {
+      "id": "five_action_capture_and_read_chain",
+      "slice": "loop/long-chain",
+      "text": "Create a task to buy milk; create a note about the recipe; create a task to bake bread; create a note about oven temperature; find my buy milk task",
+      "decisions": ["task", "note", "task", "note", "lookup_task", "finish"],
+      "plans": [{"action":"task","kind":"task","title":"Buy milk"},{"action":"note","kind":"note","note_body":"Use the family recipe"},{"action":"task","kind":"task","title":"Bake bread"},{"action":"note","kind":"note","note_body":"Bake at 220C"},{}],
+      "intent": [{"tool":"task"},{"tool":"note"},{"tool":"task"},{"tool":"note"},{"tool":"lookup_task"}],
+      "expect": {"first_state":"awaiting_workflow_start","operation_count":5,"first_counts":{"tasks":0,"reminders":0,"notes":0},"replies":[{"text":"start","state":"awaiting_confirmation","tool":"task","completed":0,"counts":{"tasks":0,"reminders":0,"notes":0}},{"text":"yes","state":"saved","counts":{"tasks":1,"reminders":0,"notes":0}},{"text":"continue","state":"awaiting_confirmation","tool":"note","completed":1,"counts":{"tasks":1,"reminders":0,"notes":0}},{"text":"yes","state":"saved","counts":{"tasks":1,"reminders":0,"notes":1}},{"text":"continue","state":"awaiting_confirmation","tool":"task","completed":2,"counts":{"tasks":1,"reminders":0,"notes":1}},{"text":"yes","state":"saved","counts":{"tasks":2,"reminders":0,"notes":1}},{"text":"continue","state":"awaiting_confirmation","tool":"note","completed":3,"counts":{"tasks":2,"reminders":0,"notes":1}},{"text":"yes","state":"saved","counts":{"tasks":2,"reminders":0,"notes":2}},{"text":"continue","state":"answered","tool":"lookup_task","completed":4,"counts":{"tasks":2,"reminders":0,"notes":2}},{"text":"continue","state":"loop_complete","completed":5,"finish_choice":"finish","counts":{"tasks":2,"reminders":0,"notes":2}}],"final_counts":{"tasks":2,"reminders":0,"notes":2},"final_records":[{"kind":"note","body":"Bake at 220C","links":[]},{"kind":"note","body":"Use the family recipe","links":[]},{"kind":"task","title":"Bake bread","status":"open"},{"kind":"task","title":"Buy milk","status":"open"}],"decision_calls":6,"planner_calls":5}
     }
   ]
 }

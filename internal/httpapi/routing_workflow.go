@@ -13,8 +13,20 @@ import (
 // A workflow records every explicit action before any step is routed. Each
 // step uses the existing conversation machinery and its own write review.
 type workflowPlan struct {
-	Steps []string `json:"steps"`
-	Index int      `json:"index"`
+	Steps           []string          `json:"steps"`
+	Index           int               `json:"index"`
+	Mode            string            `json:"mode,omitempty"`
+	OriginalRequest string            `json:"original_request,omitempty"`
+	Completed       []workflowOutcome `json:"completed,omitempty"`
+	FinishChoice    string            `json:"finish_choice,omitempty"`
+}
+
+type workflowOutcome struct {
+	Step     string `json:"step"`
+	Tool     string `json:"tool"`
+	Status   string `json:"status"`
+	Summary  string `json:"summary"`
+	RecordID string `json:"record_id,omitempty"`
 }
 
 var workflowActionStart = regexp.MustCompile(`(?i)^(?:(?:please|hey)\s+|(?:can|could|would)\s+you\s+|i\s+want\s+to\s+)*\b(?:add|create|make|save|note|remind|schedule|find|show|list|search|edit|update|move|rename|complete|finish|dismiss|reopen|mark|delete|remove|clear|link|unlink|attach|detach|relate|unrelate|change|send|email|text|post)\b`)
@@ -49,7 +61,26 @@ func reminderWithAttachedNote(text string) bool {
 }
 
 func atomicCapture(text string) bool {
-	return atomicTaskStart.MatchString(text) && atomicTaskAttachment.MatchString(text) || reminderWithAttachedNote(text)
+	if atomicTaskStart.MatchString(text) {
+		attachment := atomicTaskAttachment.FindStringIndex(text)
+		if attachment != nil {
+			for _, action := range workflowConnector.FindAllStringIndex(text, -1) {
+				if action[0] > attachment[0] {
+					match := atomicTaskAttachment.FindStringIndex(text[action[0]:])
+					if match == nil || match[0] != 0 {
+						return false
+					}
+				}
+			}
+			for _, action := range workflowPunctuationAction.FindAllStringIndex(text, -1) {
+				if action[0] > attachment[1] {
+					return false
+				}
+			}
+			return true
+		}
+	}
+	return reminderWithAttachedNote(text)
 }
 
 func workflowClauses(text string) []string {
@@ -85,6 +116,14 @@ func workflowClauses(text string) []string {
 	}
 	if len(parts) < 2 {
 		return nil
+	}
+	// A reminder and its attached note are one reviewed store operation even
+	// when another independent action follows them in the same request.
+	if len(parts) >= 3 && atomicReminderStart.MatchString(parts[0]) && atomicReminderNote.MatchString("and "+parts[1]) {
+		parts = append([]string{parts[0] + " and " + parts[1]}, parts[2:]...)
+	}
+	if len(parts) >= 3 && atomicTaskStart.MatchString(parts[0]) && atomicTaskAttachment.MatchString("and "+parts[1]) {
+		parts = append([]string{parts[0] + " and " + parts[1]}, parts[2:]...)
 	}
 	for _, part := range parts {
 		if !workflowActionStart.MatchString(part) {
@@ -141,6 +180,9 @@ func (c *routingConversation) workflowProgress(result string) string {
 	if c.Workflow.Index+1 < len(c.Workflow.Steps) {
 		return result + " Step " + strconv.Itoa(c.Workflow.Index+1) + " of " + strconv.Itoa(len(c.Workflow.Steps)) + " is complete. Say continue to start: " + c.Workflow.Steps[c.Workflow.Index+1] + ". Or say cancel to stop the remaining steps."
 	}
+	if c.Workflow.Mode == "jev_loop" {
+		return result + " The last planned action is complete. Say continue to check whether Jev can end this orchestration turn, or cancel."
+	}
 	return result + " All " + strconv.Itoa(len(c.Workflow.Steps)) + " planned steps are complete."
 }
 
@@ -175,6 +217,9 @@ func workflowMockFixture(step string) string {
 func (c *routingConversation) startWorkflowStep(r *http.Request, s *store.Store, service routingService, sessionID string, version int) error {
 	if c.Workflow == nil || c.Workflow.Index >= len(c.Workflow.Steps) {
 		return routing.ErrContract
+	}
+	if c.Workflow.Mode == "jev_loop" {
+		return c.startJevLoopStep(r, s, service, sessionID, version)
 	}
 	step := c.Workflow.Steps[c.Workflow.Index]
 	fixture := ""

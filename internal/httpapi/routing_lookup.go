@@ -26,15 +26,16 @@ type conversationAnswer struct {
 var lookupStopWords = map[string]bool{
 	"a": true, "about": true, "all": true, "am": true, "an": true, "and": true,
 	"are": true, "at": true, "can": true, "check": true, "did": true, "do": true,
+	"date": true, "due": true,
 	"for": true, "from": true, "have": true, "i": true, "in": true, "information": true,
-	"is": true, "it": true, "last": true, "latest": true, "list": true, "me": true, "month": true, "my": true,
+	"is": true, "it": true, "its": true, "last": true, "latest": true, "list": true, "me": true, "month": true, "my": true,
 	"next": true, "note": true, "notes": true, "of": true, "old": true, "on": true, "open": true,
 	"past": true, "previous": true, "remind": true, "reminder": true, "reminders": true,
 	"please": true, "could": true, "would": true, "give": true, "provide": true,
 	"scheduled": true, "active": true, "pending": true, "completed": true, "dismissed": true,
-	"recent": true, "saved": true, "show": true, "task": true, "tasks": true, "tell": true, "the": true, "this": true, "that": true,
+	"recent": true, "saved": true, "show": true, "find": true, "search": true, "look": true, "status": true, "still": true, "task": true, "tasks": true, "tell": true, "the": true, "this": true, "that": true,
 	"there": true, "to": true, "upcoming": true, "was": true, "were": true,
-	"today": true, "tomorrow": true, "week": true, "what": true, "when": true, "where": true, "which": true, "with": true, "year": true, "yesterday": true,
+	"time": true, "today": true, "tomorrow": true, "week": true, "what": true, "when": true, "where": true, "which": true, "with": true, "year": true, "yesterday": true,
 	"again": true, "does": true, "say": true, "says": true, "read": true, "contents": true, "content": true, "inside": true, "items": true, "item": true, "currently": true,
 	"you": true, "one": true, "same": true, "thing": true,
 }
@@ -87,7 +88,7 @@ func collectionLookup(question, scope string) bool {
 func referentialLookup(question string) bool {
 	words := strings.FieldsFunc(strings.ToLower(question), func(r rune) bool { return !unicode.IsLetter(r) })
 	for _, word := range words {
-		if word == "it" || word == "this" || word == "that" || word == "the" {
+		if word == "it" || word == "its" || word == "this" || word == "that" || word == "the" {
 			return true
 		}
 	}

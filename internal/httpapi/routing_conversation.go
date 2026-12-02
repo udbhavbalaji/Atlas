@@ -65,7 +65,17 @@ func (c *routingConversation) prompt() string {
 		}
 		return "I can't do that request in Atlas. I can add, find, edit, and delete saved tasks, reminders, and notes. Reply with the action you meant, such as ‘note’, ‘find’, or ‘edit’, or send a new request."
 	case "cancelled":
+		if c.Workflow != nil && c.Workflow.Mode == "jev_loop" && len(c.Workflow.Completed) > 0 {
+			return "Stopped the workflow. " + strconv.Itoa(len(c.Workflow.Completed)) + " earlier actions have recorded outcomes; remaining actions were not run."
+		}
 		return "Cancelled. Nothing was saved."
+	case "loop_complete":
+		return "All " + strconv.Itoa(len(c.Workflow.Completed)) + " planned actions are complete. Jev ended the orchestration turn."
+	case "loop_incomplete":
+		if len(c.Warnings) > 0 {
+			return "Atlas stopped the orchestration turn. " + c.Warnings[len(c.Warnings)-1]
+		}
+		return "Atlas stopped the orchestration turn before every requested action was completed."
 	case "saved":
 		if c.Proposal != nil {
 			p := c.Proposal.Input
@@ -257,7 +267,7 @@ func routingConversationResponse(w http.ResponseWriter, status int, d store.Sess
 	if n := len(c.Messages); n > 0 && c.Messages[n-1].Role == "assistant" && (c.State == "answered" || c.State == "saved") {
 		prompt = c.Messages[n-1].Text
 	}
-	respond(w, status, map[string]any{"id": d.ID, "version": d.Version, "updated_at": d.UpdatedAt, "state": c.State, "prompt": prompt, "question": c.Question, "route": c.Route, "channel": c.Channel, "draft": c.Draft.Fields, "warnings": c.Warnings, "proposal": c.Proposal, "saved": c.Saved, "answer": c.Answer, "mutation": c.Mutation, "batch": c.Batch, "batch_edit": c.BatchEdit, "association": c.Association, "relation_list": c.RelationList, "occurrence": c.Occurrence, "workflow": c.Workflow, "messages": c.Messages, "response_model": c.ResponseModel, "next_request": map[string]any{"method": "POST", "path": "/api/v1/conversations/routing/" + d.ID + "/reply", "body": map[string]any{"version": d.Version, "text": ""}, "terminal": c.State == "cancelled", "confirmation_required": c.State == "awaiting_workflow_start" || c.State == "awaiting_confirmation" || c.State == "confirming" || c.State == "awaiting_delete_confirmation" || c.State == "deleting" || c.State == "deleting_batch" || c.State == "awaiting_batch_edit_confirmation" || c.State == "applying_batch_edit" || c.State == "awaiting_association_confirmation" || c.State == "applying_association" || c.State == "awaiting_occurrence_confirmation" || c.State == "applying_occurrence"}})
+	respond(w, status, map[string]any{"id": d.ID, "version": d.Version, "updated_at": d.UpdatedAt, "state": c.State, "prompt": prompt, "question": c.Question, "route": c.Route, "channel": c.Channel, "draft": c.Draft.Fields, "warnings": c.Warnings, "proposal": c.Proposal, "saved": c.Saved, "answer": c.Answer, "mutation": c.Mutation, "batch": c.Batch, "batch_edit": c.BatchEdit, "association": c.Association, "relation_list": c.RelationList, "occurrence": c.Occurrence, "workflow": c.Workflow, "messages": c.Messages, "response_model": c.ResponseModel, "next_request": map[string]any{"method": "POST", "path": "/api/v1/conversations/routing/" + d.ID + "/reply", "body": map[string]any{"version": d.Version, "text": ""}, "terminal": c.State == "cancelled" || c.State == "loop_complete" || c.State == "loop_incomplete", "confirmation_required": c.State == "awaiting_workflow_start" || c.State == "awaiting_confirmation" || c.State == "confirming" || c.State == "awaiting_delete_confirmation" || c.State == "deleting" || c.State == "deleting_batch" || c.State == "awaiting_batch_edit_confirmation" || c.State == "applying_batch_edit" || c.State == "awaiting_association_confirmation" || c.State == "applying_association" || c.State == "awaiting_occurrence_confirmation" || c.State == "applying_occurrence"}})
 }
 
 func (c *routingConversation) appendAssistant(ctx *http.Request, service routingService) {
@@ -388,6 +398,10 @@ func (c *routingConversation) beginRoute(r *http.Request, s *store.Store, result
 	if result.Category == "compound" && c.Workflow == nil {
 		if steps := workflowClauses(result.Input.Text); len(steps) > 1 {
 			c.Workflow = &workflowPlan{Steps: steps}
+			if result.Provider == "jev" {
+				c.Workflow.Mode = "jev_loop"
+				c.Workflow.OriginalRequest = result.Input.Text
+			}
 		}
 	}
 	c.Route = result
@@ -861,7 +875,7 @@ func routingConversationRoutes(mux *http.ServeMux, s *store.Store, service routi
 			failure(w, store.ErrSessionConflict)
 			return
 		}
-		if c.State == "cancelled" {
+		if c.State == "cancelled" || c.State == "loop_complete" || c.State == "loop_incomplete" {
 			apiError(w, 409, "session_closed", "Start a new routing conversation.", false)
 			return
 		}
@@ -872,6 +886,9 @@ func routingConversationRoutes(mux *http.ServeMux, s *store.Store, service routi
 		if c.State != "confirming" && c.State != "deleting_batch" && c.State != "applying_association" && c.State != "applying_batch_edit" && c.State != "applying_occurrence" {
 			c.Messages = append(c.Messages, conversationTurn{Role: "user", Text: value})
 			if isCancel(value) {
+				if c.Workflow != nil && c.Workflow.Mode == "jev_loop" {
+					c.recordWorkflowOutcome()
+				}
 				c.State = "cancelled"
 				c.Question = nil
 				c.Proposal = nil
@@ -887,6 +904,36 @@ func routingConversationRoutes(mux *http.ServeMux, s *store.Store, service routi
 						c.Warnings = []string{"Say start to begin the reviewed plan, or cancel it."}
 					}
 				case "answered", "saved", "unsupported":
+					if c.Workflow != nil && c.Workflow.Mode == "jev_loop" && c.State == "unsupported" && normalizedReply(value) == "skip" {
+						c.skipWorkflowOutcome()
+						if c.Workflow.Index+1 == len(c.Workflow.Steps) {
+							c.State = "loop_incomplete"
+							c.Warnings = []string{"The final action was skipped, so the original request is incomplete."}
+						} else {
+							c.Workflow.Index++
+							if err = c.startWorkflowStep(r, s, service, d.ID, d.Version+1); err != nil {
+								routingFailure(w, err)
+								return
+							}
+						}
+						break
+					}
+					if c.Workflow != nil && c.Workflow.Mode == "jev_loop" && (c.State == "answered" || c.State == "saved") && normalizedReply(value) == "continue" {
+						c.recordWorkflowOutcome()
+						if c.Workflow.Index+1 == len(c.Workflow.Steps) {
+							if err = c.finishWorkflowLoop(r, s, service); err != nil {
+								routingFailure(w, err)
+								return
+							}
+						} else {
+							c.Workflow.Index++
+							if err = c.startWorkflowStep(r, s, service, d.ID, d.Version+1); err != nil {
+								routingFailure(w, err)
+								return
+							}
+						}
+						break
+					}
 					if c.Workflow != nil && c.State == "unsupported" && normalizedReply(value) == "skip" && c.Workflow.Index+1 == len(c.Workflow.Steps) {
 						c.State = "answered"
 						c.Answer = &conversationAnswer{Text: "Skipped the final unsupported step. No records were changed by it.", Sources: []conversationSource{}}

@@ -41,6 +41,31 @@ Mock or Jev. Mock asks for any missing fields without model calls. In both
 cases, the proposal can be inspected before confirming, cancelling, or
 correcting it. The saved result includes the reminder and note link.
 
+## Bounded Jev action loop
+
+For a multi-action Jev conversation, Atlas previews the ordered actions before
+starting. On each `start` or `continue`, Jev receives the original request,
+the pending actions, the verified action ledger, and relevant saved records.
+It chooses one of the registered tools, `clarify`, or `finish`. Atlas reuses
+the existing selected-tool extraction and channel handling for that one action.
+Each write requires its normal review; a reviewed workflow step is never
+auto-committed. Only a saved or answered step enters the completed ledger.
+Atlas rejects an early `finish`, and asks Jev for a final `finish` choice after
+all reviewed actions have completed. Skipped and unreviewed actions cannot
+produce a complete result. The loop has the existing 12-action limit and
+stops rather than executing work outside the reviewed action list.
+
+The loop uses one Jev decision per registered-tool step. The production loop
+uses one pinned free extraction model with no model fallback; extraction or
+Jev failures leave the durable conversation at its previous checkpoint. A
+`continue` reply starts the next step, so the user retains control over
+separate writes. Bulk, relation, occurrence, and unsupported actions retain
+their dedicated local review paths until they have shared tool definitions.
+The current clause splitter still determines the initial action boundaries;
+improving that inventory is a separate accuracy task. `/workflow-test` shows
+selected tools and ledger results. Its Jev mode makes live calls only when
+explicitly selected with a configured key.
+
 ## Migration sequence
 
 1. Add a versioned operation proposal and per-operation result envelope around
@@ -48,9 +73,8 @@ correcting it. The saved result includes the reminder and note link.
 2. Move argument extraction behind a provider-independent interface with
    configurable model choice and explicit failure behavior. Skip extraction
    when validated arguments already exist.
-3. Add bounded multi-operation proposals and execution using existing store
-   methods. Preserve atomic linked capture; report independent results
-   separately.
+3. Extend the bounded Jev loop beyond the current explicit-clause inventory.
+   Preserve atomic linked capture and report independent results separately.
 4. Add local memory records, provenance, retention decisions, and durable
    background jobs. Memory remains separate from explicit notes.
 5. Add disclosure-filtered context retrieval with keyword and metadata search,
